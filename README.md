@@ -11,7 +11,7 @@ Version](https://www.r-pkg.org/badges/version/readtext)](https://CRAN.R-project.
 Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readtext?color=orange)](https://CRAN.R-project.org/package=readtext)
 [![R-CMD-check](https://github.com/quanteda/readtext/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/quanteda/readtext/actions/workflows/R-CMD-check.yaml)
 [![Codecov test
-coverage](https://codecov.io/gh/quanteda/readtext/branch/master/graph/badge.svg)](https://app.codecov.io/gh/quanteda/readtext?branch=master)
+coverage](https://codecov.io/gh/quanteda/readtext/branch/main/graph/badge.svg)](https://app.codecov.io/gh/quanteda/readtext?branch=main)
 <!-- badges: end -->
 
 An R package for reading text files in all their various formats, by Ken
