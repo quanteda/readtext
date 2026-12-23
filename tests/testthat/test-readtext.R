@@ -945,6 +945,36 @@ test_that("doc_id is unique when the same ids occur in several files", {
     )
 })
 
+test_that("same ids in files at different directory depths work (#184)", {
+    tmp_dir <- tempfile()
+    dir.create(file.path(tmp_dir, "b", "c"), recursive = TRUE)
+    on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
+    files <- file.path(tmp_dir, c("f.csv", "b/f.csv", "b/g.csv", "b/c/f.csv"))
+    df <- data.frame(doc_id = c("doc1", "doc2"), text = c("a", "b"))
+    for (f in files) write.csv(df, f, row.names = FALSE)
+    ids <- function(i, ...) {
+        sort(suppressMessages(readtext(files[i], text_field = "text", ...))$doc_id)
+    }
+
+    expect_identical(
+        ids(c(1, 2, 4), docid_field = "doc_id"),
+        sort(c("doc1", "doc2", "b/doc1", "b/doc2", "b/c/doc1", "b/c/doc2"))
+    )
+    # without docid_field
+    expect_identical(
+        ids(1:2),
+        sort(c("f.csv.1", "f.csv.2", "b/f.csv.1", "b/f.csv.2"))
+    )
+    # two files in the same directory need the filename as well
+    expect_identical(
+        ids(1:3, docid_field = "doc_id"),
+        sort(paste(rep(c("f.csv", "b/f.csv", "b/g.csv"), each = 2), df$doc_id, sep = "/"))
+    )
+    # an id that looks like a prefixed id
+    write.csv(data.frame(doc_id = c("doc1", "b/doc1"), text = "a"), files[1], row.names = FALSE)
+    expect_false(anyDuplicated(ids(1:2, docid_field = "doc_id")) > 0)
+})
+
 test_that("tests for files with doc_id", {
     expect_identical(
         as.character(readtext("../data/csv/withdocid.csv", docid_field = "doc_id", text_field = "text")),

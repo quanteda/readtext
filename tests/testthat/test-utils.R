@@ -72,3 +72,42 @@ test_that("basename_unique drops only the filename when path_only = TRUE", {
         expect_identical(readtext:::basename_unique(files, path_only = TRUE), dirs)
     }
 })
+
+test_that("basename_unique works for paths of different depths (#184)", {
+    files <- c("../data/test.txt", "../data/a/test.txt", "../data/a/b/test.txt")
+    expect_identical(
+        readtext:::basename_unique(files, path_only = TRUE),
+        c("", "a", "a/b")
+    )
+    expect_identical(
+        readtext:::basename_unique(files),
+        c("test.txt", "a/test.txt", "a/b/test.txt")
+    )
+    # shared trailing directories must not be counted twice
+    expect_identical(
+        readtext:::basename_unique(c("a/f.txt", "a/a/f.txt"), path_only = TRUE),
+        c("", "a")
+    )
+    # bare filenames
+    expect_identical(readtext:::basename_unique(c("f.txt", "g.txt")), c("f.txt", "g.txt"))
+    expect_identical(
+        readtext:::basename_unique(c("f.txt", "a/f.txt"), path_only = TRUE),
+        c("", "a")
+    )
+})
+
+test_that("basename_unique returns the documented values", {
+    files <- c("../data/glob/subdir1/test.txt", "../data/glob/subdir2/test.txt")
+    expect_identical(
+        readtext:::basename_unique(files),
+        c("subdir1/test.txt", "subdir2/test.txt")
+    )
+    expect_identical(
+        readtext:::basename_unique(files, path_only = TRUE),
+        c("subdir1", "subdir2")
+    )
+    expect_identical(
+        readtext:::basename_unique(c("../data/test1.txt", "../data/test2.txt")),
+        c("test1.txt", "test2.txt")
+    )
+})
