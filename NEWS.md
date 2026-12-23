@@ -1,6 +1,6 @@
 readtext (development version)
 ==============================
-* Fixed a bug in how `doc_id` values are made unique when the same identifiers occur in several files, which could produce duplicated `doc_id` values depending on the number of files and the depth of their path.
+* Fixed a bug in how `doc_id` values are made unique when the same identifiers occur in several files, which could produce duplicated `doc_id` values depending on the number of files and the depth of their path. Some `doc_id` values that were already unique also change, because the filename is no longer added when directory names are enough to distinguish the files: for example, `d1/f.csv/f.csv.1` becomes `d1/f.csv.1`.
 
 readtext v0.91
 ==============
