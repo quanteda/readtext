@@ -262,7 +262,7 @@ cache_remote <- function(url, ignore_missing, cache, basename = NULL, verbosity 
 basename_unique <- function(x, path_only = FALSE) {
     temp <- as.data.frame(strsplit(x, "/"), fix.empty.names = FALSE)
     if (path_only)
-        temp <- temp[length(temp) * -1, , drop = FALSE]
+        temp <- temp[-nrow(temp), , drop = FALSE]
     is_uniform <- apply(temp, 1, function(x) length(unique(x)) == 1)
     if (all(is_uniform)) {
         index <- integer()

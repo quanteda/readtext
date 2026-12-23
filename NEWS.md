@@ -1,3 +1,7 @@
+readtext (development version)
+==============================
+* Fixed a bug in how `doc_id` values are made unique when the same identifiers occur in several files, which could produce duplicated `doc_id` values depending on the number of files and the depth of their path.
+
 readtext v0.91
 ==============
 * Completes changes for compatibility with quanteda 4.0.

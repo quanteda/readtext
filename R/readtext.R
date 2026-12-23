@@ -219,8 +219,14 @@ readtext <- function(file, ignore_missing_files = FALSE, text_field = NULL,
     id <- unlist(ids, use.names = FALSE)
     if (any(duplicated(id))) {
         prefix <- rep(basename_unique(files, path_only = TRUE), lengths(ids))
-        #if (lengths(prefix) > 1)
-        id <- paste(prefix, id, sep = "/")
+        id_prefixed <- paste(prefix, id, sep = "/")
+        # directories alone are not enough if files in the same directory
+        # contain the same document ids, so include the filenames too
+        if (any(duplicated(id_prefixed))) {
+            prefix <- rep(basename_unique(files), lengths(ids))
+            id_prefixed <- paste(prefix, id, sep = "/")
+        }
+        id <- id_prefixed
     }
 
     if (docvarsfrom %in% c("filepaths", "filenames")) {
