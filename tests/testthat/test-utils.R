@@ -63,3 +63,12 @@ test_that("Test download_remote", {
     )
 
 })
+
+test_that("basename_unique drops only the filename when path_only = TRUE", {
+    # the result must not depend on the number of files relative to path depth
+    for (n in 2:6) {
+        dirs <- paste0("subdir", seq_len(n))
+        files <- file.path("..", "data", dirs, "test.txt")
+        expect_identical(readtext:::basename_unique(files, path_only = TRUE), dirs)
+    }
+})

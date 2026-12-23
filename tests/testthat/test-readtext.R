@@ -897,6 +897,54 @@ test_that("tests for ODS files", {
     )
 })
 
+test_that("doc_id is unique when the same ids occur in several files", {
+    tmp_dir <- tempfile()
+    dir.create(tmp_dir)
+    on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
+    df <- data.frame(doc_id = c("doc1", "doc2"), text = c("a", "b"))
+    read_ids <- function(files) {
+        for (f in files) {
+            dir.create(dirname(f), showWarnings = FALSE)
+            write.csv(df, f, row.names = FALSE)
+        }
+        readtext(files, docid_field = "doc_id", text_field = "text")$doc_id
+    }
+
+    # number of files below, equal to, and above the number of path components
+    depth <- length(strsplit(file.path(tmp_dir, "f.csv"), "/")[[1]])
+    for (n in depth + -1:1) {
+        # same directory: distinguished by filename
+        names <- sprintf("f%02d.csv", seq_len(n))
+        expect_identical(
+            read_ids(file.path(tmp_dir, names)),
+            paste(rep(names, each = 2), df$doc_id, sep = "/")
+        )
+        # different directories, same filename: distinguished by directory
+        dirs <- sprintf("d%02d", seq_len(n))
+        expect_identical(
+            read_ids(file.path(tmp_dir, dirs, "f.csv")),
+            paste(rep(dirs, each = 2), df$doc_id, sep = "/")
+        )
+    }
+
+    # directories only partly distinguish the files
+    mixed <- c("d1/f.csv", "d1/g.csv", "d2/f.csv")
+    expect_identical(
+        read_ids(file.path(tmp_dir, mixed)),
+        paste(rep(mixed, each = 2), df$doc_id, sep = "/")
+    )
+
+    # filename-based ids do not repeat the filename
+    expect_identical(
+        readtext(file.path(tmp_dir, mixed[c(1, 3)]), text_field = "text")$doc_id,
+        c("d1/f.csv.1", "d1/f.csv.2", "d2/f.csv.1", "d2/f.csv.2")
+    )
+    expect_identical(
+        readtext(file.path(tmp_dir, mixed), text_field = "text")$doc_id,
+        paste(rep(mixed, each = 2), 1:2, sep = ".")
+    )
+})
+
 test_that("tests for files with doc_id", {
     expect_identical(
         as.character(readtext("../data/csv/withdocid.csv", docid_field = "doc_id", text_field = "text")),

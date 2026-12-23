@@ -13,15 +13,17 @@ test_that("test readtext encoding parameter: ASCII encoded file, read as UTF-8: 
 
 test_that("test readtext encoding parameter: UTF-8 encoded file, read as UTF-16 (should not work)", {
     skip_on_cran()
-    expect_warning(
-        misread_texts <- as.character(readtext(file.path("../data/encoding", 
-                                                  "UTF-8__characters.txt"), 
-                                        encoding = "utf-16"))
+    # whether this also warns about invalid input depends on the byte order that
+    # the platform's iconv assumes for UTF-16 without a byte order mark
+    misread_texts <- suppressWarnings(
+        as.character(readtext(file.path("../data/encoding", 
+                                        "UTF-8__characters.txt"), 
+                              encoding = "utf-16"))
     )
     utf8_bytes <- data.table::fread(file.path("../data/encoding", 
                                               "UTF-8__bytes.tsv"))[[1]]
     expect_false(
-        identical(charToRaw(misread_texts), utf8_bytes)
+        identical(as.integer(charToRaw(misread_texts)), utf8_bytes)
     )
 })
 
