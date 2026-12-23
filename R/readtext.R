@@ -289,12 +289,14 @@ get_source <- function(path, text_field, docid_field, replace_specialchar = FALS
     # assign filename (variants) unique text names
     len <- nrow(result)
     # TODO: stop using row.names as it errors when duplicated
-    if (len > 1) {
-        if (is.null(docid_field))
+    if (!isTRUE(attr(result, "docid_added"))) {
+        if (len > 1) {
             row.names(result) <- paste(basename(path), seq_len(len), sep = ".")
-    } else {
-        row.names(result) <- basename(path)
+        } else if (len == 1) {
+            row.names(result) <- basename(path)
+        }
     }
+    attr(result, "docid_added") <- NULL
 
     if (replace_specialchar)
         result$text <- replace_charclass(result$text)

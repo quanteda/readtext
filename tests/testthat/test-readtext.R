@@ -978,3 +978,58 @@ test_that("tests for files with doc_id", {
         "There is no 9000th field"
     )  
 })
+
+test_that("sourcing doc_id works for 1-row tabular files (#160)", {
+    df <- data.frame(
+        doc_id = "doc1",
+        text = "Lorem ipsum",
+        docvar1 = "A",
+        docvar2 = "C",
+        stringsAsFactors = FALSE
+    )
+
+    tmp_dir <- tempfile()
+    dir.create(tmp_dir)
+    on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
+
+    f_csv <- file.path(tmp_dir, "a.csv")
+    f_tsv <- file.path(tmp_dir, "b.tsv")
+    f_json <- file.path(tmp_dir, "c.json")
+    f_txt <- file.path(tmp_dir, "d.txt")
+
+    write.csv(df, file = f_csv, row.names = FALSE)
+    write.table(df, file = f_tsv, sep = "\t", row.names = FALSE)
+    writeLines(jsonlite::toJSON(df), f_json)
+    writeLines("Plain text", f_txt)
+
+    rt_csv <- readtext(f_csv, docid_field = "doc_id", text_field = "text")
+    expect_identical(
+        rt_csv,
+        structure(
+            data.frame(
+                doc_id = "doc1",
+                text = "Lorem ipsum",
+                docvar1 = "A",
+                docvar2 = "C",
+                stringsAsFactors = FALSE
+            ),
+            class = c("readtext", "data.frame")
+        )
+    )
+    expect_identical(
+        suppressMessages(readtext(f_csv, text_field = "text"))$doc_id,
+        "a.csv"
+    )
+    expect_identical(
+        as.character(readtext(f_tsv, docid_field = "doc_id", text_field = "text")),
+        c(doc1 = "Lorem ipsum")
+    )
+    expect_identical(
+        as.character(readtext(f_json, docid_field = "doc_id", text_field = "text")),
+        c(doc1 = "Lorem ipsum")
+    )
+    expect_identical(
+        as.character(readtext(c(f_csv, f_txt), docid_field = "doc_id", text_field = "text")),
+        c(doc1 = "Lorem ipsum", d.txt = "Plain text")
+    )
+})
