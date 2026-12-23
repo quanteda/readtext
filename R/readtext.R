@@ -219,7 +219,8 @@ readtext <- function(file, ignore_missing_files = FALSE, text_field = NULL,
     id <- unlist(ids, use.names = FALSE)
     if (any(duplicated(id))) {
         prefix <- rep(basename_unique(files, path_only = TRUE), lengths(ids))
-        id_prefixed <- paste(prefix, id, sep = "/")
+        # the prefix is empty for files directly in the directory shared by all
+        id_prefixed <- ifelse(prefix == "", id, paste(prefix, id, sep = "/"))
         # directories alone are not enough if files in the same directory
         # contain the same document ids, so include the filenames too
         if (any(duplicated(id_prefixed))) {

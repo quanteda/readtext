@@ -260,17 +260,32 @@ cache_remote <- function(url, ignore_missing, cache, basename = NULL, verbosity 
 #' readtext:::basename_unique(c("../data/test1.txt", "../data/test2.txt"))
 #' # [1] "test1.txt" "test2.txt"
 basename_unique <- function(x, path_only = FALSE) {
-    temp <- as.data.frame(strsplit(x, "/"), fix.empty.names = FALSE)
-    if (path_only)
-        temp <- temp[-nrow(temp), , drop = FALSE]
-    is_uniform <- apply(temp, 1, function(x) length(unique(x)) == 1)
-    if (all(is_uniform)) {
-        index <- integer()
+    parts <- strsplit(x, "/", fixed = TRUE)
+    dirs <- lapply(parts, function(p) p[-length(p)])
+
+    # remove the leading directories that all of the files share
+    n <- count_common(dirs)
+    dirs <- lapply(dirs, function(d) d[seq_along(d) > n])
+
+    if (path_only) {
+        # and the trailing ones, such as "text" in "a/text" and "b/text"
+        n <- count_common(lapply(dirs, rev))
+        dirs <- lapply(dirs, function(d) d[seq_len(length(d) - n)])
+        result <- dirs
     } else {
-        index <- seq(min(which(!is_uniform)), max(which(!is_uniform)))
+        result <- mapply(c, dirs, lapply(parts, utils::tail, 1), SIMPLIFY = FALSE)
     }
-    temp <- temp[index, , drop = FALSE]
-    unlist(lapply(temp, paste0, collapse = "/"), use.names = FALSE)
+    vapply(result, paste0, character(1), collapse = "/", USE.NAMES = FALSE)
+}
+
+# count how many leading elements are the same in all vectors of a list; the
+# vectors may differ in length
+count_common <- function(x) {
+    len <- min(lengths(x))
+    is_common <- vapply(seq_len(len), function(i) {
+        length(unique(vapply(x, `[`, character(1), i))) == 1
+    }, logical(1))
+    sum(cumprod(is_common))
 }
 
 
