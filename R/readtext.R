@@ -91,6 +91,11 @@
 #'   \item 2: output a brief summary message
 #'   \item 3: output detailed file-related messages
 #' }
+#' @param sep the field separator for delimited text files (`.csv`, `.tsv`, and
+#'   `.tab`), passed to \link[data.table]{fread}. If `NULL` (the default), this
+#'   is a comma for `.csv` files and a tab for `.tsv` and `.tab` files.  Use 
+#'   `sep = ";"` for semicolon-delimited `.csv` files, adding `dec = ","` if 
+#'   these use a comma as the decimal mark.  Ignored for other file types.
 #' @param ... additional arguments passed through to low-level file reading 
 #'   function, such as [file()], \link[data.table]{fread}, etc.  Useful 
 #'   for specifying an input encoding option, which is specified in the same was
@@ -156,7 +161,7 @@ readtext <- function(file, ignore_missing_files = FALSE, text_field = NULL,
                     docid_field = NULL,
                     docvarsfrom = c("metadata", "filenames", "filepaths"), dvsep = "_",
                     docvarnames = NULL, encoding = NULL, source = NULL, cache = TRUE,
-                    verbosity = readtext_options("verbosity"),
+                    verbosity = readtext_options("verbosity"), sep = NULL,
                     ...) {
 
     args <- list(...)
@@ -208,7 +213,7 @@ readtext <- function(file, ignore_missing_files = FALSE, text_field = NULL,
     
     sources <- mapply(function(x, e) {
         get_source(x, text_field = text_field, docid_field = docid_field, 
-                   encoding = e, source = source, verbosity = verbosity, ...)
+                   encoding = e, source = source, verbosity = verbosity, sep = sep, ...)
     }, files, encoding, SIMPLIFY = FALSE)
 
     # combine all of the data.frames returned
@@ -251,7 +256,7 @@ readtext <- function(file, ignore_missing_files = FALSE, text_field = NULL,
 
 ## Read each file as appropriate, calling the get_* functions for recognized
 ## file types
-get_source <- function(path, text_field, docid_field, replace_specialchar = FALSE, verbosity = 1, ...,
+get_source <- function(path, text_field, docid_field, replace_specialchar = FALSE, verbosity = 1, sep = NULL, ...,
                        # deprecated arguments
                        textfield) {
 
@@ -274,9 +279,9 @@ get_source <- function(path, text_field, docid_field, replace_specialchar = FALS
 
     result <- switch(ext,
                txt = get_txt(path, ...),
-               csv = get_csv(path, text_field, docid_field, sep = ",", ...),
-               tsv = get_csv(path, text_field, docid_field, sep = "\t", ...),
-               tab = get_csv(path, text_field, docid_field, sep = "\t", ...),
+               csv = get_csv(path, text_field, docid_field, sep = if (is.null(sep)) "," else sep, ...),
+               tsv = get_csv(path, text_field, docid_field, sep = if (is.null(sep)) "\t" else sep, ...),
+               tab = get_csv(path, text_field, docid_field, sep = if (is.null(sep)) "\t" else sep, ...),
                json = get_json(path, text_field, docid_field, verbosity = verbosity, ...),
                xml = get_xml(path, text_field, verbosity = verbosity, ...), 
                html = get_html(path, verbosity = verbosity, ...),

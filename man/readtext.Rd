@@ -16,6 +16,7 @@ readtext(
   source = NULL,
   cache = TRUE,
   verbosity = readtext_options("verbosity"),
+  sep = NULL,
   ...
 )
 }
@@ -115,6 +116,12 @@ when \code{file} is a URL.}
 \item 2: output a brief summary message
 \item 3: output detailed file-related messages
 }}
+
+\item{sep}{the field separator for delimited text files (\code{.csv}, \code{.tsv}, and
+\code{.tab}), passed to \link[data.table]{fread}. If \code{NULL} (the default), this
+is a comma for \code{.csv} files and a tab for \code{.tsv} and \code{.tab} files.  Use
+\code{sep = ";"} for semicolon-delimited \code{.csv} files, adding \code{dec = ","} if
+these use a comma as the decimal mark.  Ignored for other file types.}
 
 \item{...}{additional arguments passed through to low-level file reading
 function, such as \code{\link[=file]{file()}}, \link[data.table]{fread}, etc.  Useful
