@@ -890,6 +890,24 @@ test_that("readtext works with one-column csv files (#138)", {
     )
 })
 
+test_that("the text field is not converted to another type", {
+    texts <- c("007", "1.50")
+    f_csv <- tempfile(fileext = ".csv")
+    f_json <- tempfile(fileext = ".json")
+    on.exit(unlink(c(f_csv, f_json)))
+    writeLines(c("n,text", paste(1:2, texts, sep = ",")), f_csv)
+    writeLines(sprintf('{"n": "%d", "text": "%s"}', 1:2, texts), f_json)
+
+    for (f in c(f_csv, f_json)) {
+        rt <- suppressMessages(readtext(f, text_field = "text"))
+        expect_identical(rt$text, texts)
+        # docvars still get a type
+        expect_identical(rt$n, 1:2)
+    }
+    expect_identical(readtext(f_csv, text_field = 2)$text, texts)
+    expect_identical(readtext(f_csv, text_field = "text", colClasses = c(n = "character"))$text, texts)
+})
+
 test_that("tests for ODS files", {
     expect_identical(
         unname(as.character(readtext("../data/rtf/*.rtf"))),
