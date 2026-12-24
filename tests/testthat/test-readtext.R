@@ -1124,3 +1124,49 @@ test_that("temporary files from zip and tar archives are removed (#180)", {
     # the archive itself is kept
     expect_true(all(file.exists(archives)))
 })
+
+test_that("sep sets the separator of delimited files (#170)", {
+    tmp_dir <- tempfile()
+    dir.create(tmp_dir)
+    on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
+
+    write_fields <- function(filename, sep) {
+        path <- file.path(tmp_dir, filename)
+        writeLines(c(paste("id", "post", "score", sep = sep),
+                     paste("1", "Hello there", "1,5", sep = sep),
+                     paste("2", "Bye now", "2,5", sep = sep)), path)
+        path
+    }
+    texts <- c("Hello there", "Bye now")
+
+    # an explicit separator applies to every delimited file type
+    for (ext in c("csv", "tsv", "tab")) {
+        f <- write_fields(paste0("semicolon.", ext), ";")
+        rt <- readtext(f, text_field = "post", sep = ";", dec = ",")
+        expect_identical(rt$text, texts)
+        expect_identical(names(rt), c("doc_id", "text", "id", "score"))
+        expect_equal(rt$score, c(1.5, 2.5))
+        # including when the encoding is not one that fread() supports
+        rt <- readtext(f, text_field = "post", sep = ";", encoding = "latin1")
+        expect_identical(rt$text, texts)
+    }
+
+    # the defaults depend on the file extension
+    f_csv <- file.path(tmp_dir, "comma.csv")
+    writeLines(c("id,post", "1,Hello; there", "2,Bye; now"), f_csv)
+    expect_identical(readtext(f_csv, text_field = "post")$text,
+                     c("Hello; there", "Bye; now"))
+    for (ext in c("tsv", "tab")) {
+        f <- write_fields(paste0("tabbed.", ext), "\t")
+        expect_identical(readtext(f, text_field = "post")$text, texts)
+    }
+
+    # other file types ignore it, so that they can be read in the same call
+    f_txt <- file.path(tmp_dir, "plain.txt")
+    writeLines("Plain; text", f_txt)
+    expect_identical(
+        readtext(c(file.path(tmp_dir, "semicolon.csv"), f_txt),
+                 text_field = "post", sep = ";")$text,
+        c("Plain; text", texts)
+    )
+})
