@@ -255,9 +255,19 @@ get_rtf <- function(path, source, ...) {
     data.frame(text = txt, stringsAsFactors = FALSE)
 }
 
-get_excel <- function(path, text_field, docid_field, source, ...) {
-    sheet_names <- readxl::excel_sheets(path)
-    sheets <- lapply(sheet_names, function(x, ...) readxl::read_excel(path, sheet = x, ...))
+# Read the sheets of a spreadsheet, using the arguments in ... that the reader
+# has. The others can be for another file type in the same call.
+read_sheets <- function(reader, path, sheet, ...) {
+    args <- list(...)
+    args <- args[names(args) %in% names(formals(reader))]
+    # a range such as "Sheet1!A1:B2" names the sheet, so read it only once
+    if (any(grepl("!", args$range, fixed = TRUE)))
+        sheet <- 1
+    lapply(sheet, function(x) do.call(reader, c(list(path, sheet = x), args)))
+}
+
+get_excel <- function(path, text_field, docid_field, source, sheet = readxl::excel_sheets(path), ...) {
+    sheets <- read_sheets(readxl::read_excel, path, sheet, ...)
 
     if (length(unique(sapply(sheets, ncol))) != 1) {
         warning("Not all worksheets in file \"", path, "\" have the same number of columns.")
@@ -270,10 +280,9 @@ get_excel <- function(path, text_field, docid_field, source, ...) {
 }
 
 
-get_ods <- function(path, text_field, docid_field, source, ...) {
-    sheet_names <- readODS::list_ods_sheets(path)
+get_ods <- function(path, text_field, docid_field, source, sheet = readODS::list_ods_sheets(path), ...) {
     suppressMessages(
-        sheets <- lapply(sheet_names, function(x, ...) readODS::read_ods(path, sheet = x, ...))
+        sheets <- read_sheets(readODS::read_ods, path, sheet, ...)
     )
 
     if (length(unique(sapply(sheets, ncol))) != 1)
