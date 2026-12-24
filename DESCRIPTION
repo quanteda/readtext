@@ -17,13 +17,14 @@ Depends:
     R (>= 3.6)
 Imports:
     antiword,
+    cellranger,
     data.table,
     digest,
     httr,
     jsonlite (>= 0.9.10),
     pillar,
     pdftools,
-    readODS (>= 1.7.0),
+    readODS (>= 2.2.0),
     readxl,
     streamR,
     stringi,

@@ -1,6 +1,6 @@
 readtext (development version)
 ==============================
-* Arguments in `...`, such as `sheet`, `skip` or `range`, are now passed to `readxl::read_excel()` and `readODS::read_ods()`. They were ignored for Excel and `.ods` files (#197).
+* Arguments in `...` that were ignored for Excel and `.ods` files, such as `sheet`, `skip`, `n_max` and `range`, now take effect. They are passed to `readxl::read_excel()` and `readODS::read_ods()`. All sheets are read unless `sheet` is given or `range` names a sheet. This requires **readODS** 2.2.0 or later (#197).
 
 readtext v0.93
 ==============

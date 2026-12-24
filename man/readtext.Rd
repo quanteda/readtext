@@ -128,10 +128,12 @@ is a comma for \code{.csv} files and a tab for \code{.tsv} and \code{.tab} files
 these use a comma as the decimal mark.  Ignored for other file types.}
 
 \item{...}{additional arguments passed through to low-level file reading
-function, such as \code{\link[=file]{file()}}, \link[data.table]{fread}, etc.  Useful
+function, such as \code{\link[=file]{file()}}, \link[data.table]{fread},
+\code{\link[readxl:read_excel]{readxl::read_excel()}}, \code{\link[readODS:read_ods]{readODS::read_ods()}}, etc.  Useful
 for specifying an input encoding option, which is specified in the same was
 as it would be give to \code{\link[=iconv]{iconv()}}.  See the Encoding section of
-\link{file} for details.}
+\link{file} for details.  For Excel and \code{.ods} files, all sheets are read unless
+\code{sheet} is given or \code{range} names a sheet.}
 }
 \value{
 a data.frame consisting of a columns \code{doc_id} and \code{text}

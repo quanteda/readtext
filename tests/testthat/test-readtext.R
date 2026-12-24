@@ -846,6 +846,10 @@ test_that("additional arguments reach the spreadsheet readers", {
         expect_identical(read_texts(f, n_max = 1), c("The quick", "jumps over"))
         expect_identical(read_texts(f, range = "A1:D2"), c("The quick", "jumps over"))
         expect_identical(read_texts(f, sheet = 2), c("jumps over", "the lazy dog."))
+        expect_identical(read_texts(f, sheet = NULL), read_texts(f))
+        # a sheet named in the range is read once
+        for (range in list("Sheet2!A1:D2", cellranger::as.cell_limits("Sheet2!A1:D2")))
+            expect_identical(read_texts(f, range = range), "jumps over")
         # arguments for another file type in the same call are ignored
         expect_identical(read_texts(c("../data/csv/test.csv", f), nrows = 1),
                          c("Lorem ipsum.", "The quick", "brown fox", "jumps over", "the lazy dog."))

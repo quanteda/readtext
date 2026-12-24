@@ -261,12 +261,14 @@ read_sheets <- function(reader, path, sheet, ...) {
     args <- list(...)
     args <- args[names(args) %in% names(formals(reader))]
     # a range such as "Sheet1!A1:B2" names the sheet, so read it only once
-    if (any(grepl("!", args$range, fixed = TRUE)))
-        sheet <- 1
+    if (!is.na(cellranger::as.cell_limits(args$range)$sheet))
+        return(list(do.call(reader, c(list(path), args))))
     lapply(sheet, function(x) do.call(reader, c(list(path, sheet = x), args)))
 }
 
-get_excel <- function(path, text_field, docid_field, source, sheet = readxl::excel_sheets(path), ...) {
+get_excel <- function(path, text_field, docid_field, source, sheet = NULL, ...) {
+    if (is.null(sheet))
+        sheet <- readxl::excel_sheets(path)
     sheets <- read_sheets(readxl::read_excel, path, sheet, ...)
 
     if (length(unique(sapply(sheets, ncol))) != 1) {
@@ -280,7 +282,9 @@ get_excel <- function(path, text_field, docid_field, source, sheet = readxl::exc
 }
 
 
-get_ods <- function(path, text_field, docid_field, source, sheet = readODS::list_ods_sheets(path), ...) {
+get_ods <- function(path, text_field, docid_field, source, sheet = NULL, ...) {
+    if (is.null(sheet))
+        sheet <- readODS::list_ods_sheets(path)
     suppressMessages(
         sheets <- read_sheets(readODS::read_ods, path, sheet, ...)
     )
