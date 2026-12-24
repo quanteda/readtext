@@ -221,11 +221,13 @@ get_docx <- function(path, source, ...) {
     path <- file.path(dir, "word", "document.xml")
 
     xml <- xml2::read_xml(path)
-    # tabs and line breaks are elements without text content
+    # tabs, line breaks and non-breaking hyphens are elements without text content
     tabs <- xml2::xml_find_all(xml, "//w:r/w:tab")
     xml2::xml_text(tabs) <- "\t"
     breaks <- xml2::xml_find_all(xml, "//w:r/w:br | //w:r/w:cr")
     xml2::xml_text(breaks) <- "\n"
+    hyphens <- xml2::xml_find_all(xml, "//w:r/w:noBreakHyphen")
+    xml2::xml_text(hyphens) <- "-"
     txt <- xml2::xml_text(xml2::xml_find_all(xml, "//w:p"))
     
     # xml <- XML::xmlTreeParse(path, useInternalNodes = TRUE)

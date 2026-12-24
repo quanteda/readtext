@@ -1,6 +1,6 @@
 readtext (development version)
 ==============================
-* Headings in `.odt` files are now read. Tabs and line breaks in `.docx` and `.odt` files, and repeated spaces in `.odt` files, are now kept. Words separated only by a tab or a line break were joined (#195).
+* Headings in `.odt` files are now read. Tabs and line breaks in `.docx` and `.odt` files, repeated spaces in `.odt` files, and non-breaking hyphens in `.docx` files are now kept. Words separated only by a tab or a line break were joined (#195).
 
 readtext v0.93
 ==============
