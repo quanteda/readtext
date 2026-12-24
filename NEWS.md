@@ -8,6 +8,7 @@ readtext (development version)
 * Files whose names contain characters used in glob patterns, such as `test[1].txt`, can now be read (#169).
 * The error for a file that does not exist now names the file (#173).
 * Fixed the printing of readtext objects when the **tibble** package is not loaded (#177).
+* Fixed an error when reading `.zip` files created on macOS that include a `__MACOSX` folder (#89).
 
 readtext v0.91
 ==============

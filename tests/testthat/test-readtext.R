@@ -1232,3 +1232,11 @@ test_that("each encoding is used for the file in the same position", {
         sorted
     )
 })
+
+test_that("the __MACOSX folder in zip files created on macOS is ignored (#89)", {
+    for (f in c("macos_files.zip", "macos_folder.zip")) {
+        rt <- readtext(file.path("../data/zip", f))
+        expect_identical(rt$doc_id, c("one file.txt", "two.txt"))
+        expect_identical(rt$text, c("First text", "Second text"))
+    }
+})

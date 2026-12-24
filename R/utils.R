@@ -143,6 +143,8 @@ list_file <- function(file, ignore_missing, last_round, cache, verbosity = 1, ex
         if (verbosity >= 3)
             message(", unpacking .", ext, " archive", appendLF = FALSE)
         contents <- Sys.glob(extract_archive(file, ignore_missing = ignore_missing, extracted = extracted))
+        #  Archives created on macOS can include this folder of file metadata
+        contents <- contents[basename(contents) != "__MACOSX"]
         if (!(ignore_missing || length(contents) > 0))
             stop("Archive '", file, "' does not contain any files.")
         return(list_files(contents, ignore_missing, TRUE, verbosity, extracted = extracted))
