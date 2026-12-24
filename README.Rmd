@@ -9,15 +9,12 @@ knitr::opts_chunk$set(
   fig.path = "images/"
 )
 ```
-```{r echo=FALSE, results="hide", message=FALSE}
-library("badger")
-```
 
 # readtext: Import and handling for plain and formatted text files
 
 <!-- badges: start -->
 [![CRAN Version](https://www.r-pkg.org/badges/version/readtext)](https://CRAN.R-project.org/package=readtext)
-`r badge_devel("quanteda/readtext", "royalblue")`
+[![Devel version](https://img.shields.io/github/r-package/v/quanteda/readtext?label=devel%20version&color=royalblue)](https://github.com/quanteda/readtext)
 [![Downloads](https://cranlogs.r-pkg.org/badges/readtext)](https://CRAN.R-project.org/package=readtext)
 [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readtext?color=orange)](https://CRAN.R-project.org/package=readtext)
 [![R-CMD-check](https://github.com/quanteda/readtext/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/quanteda/readtext/actions/workflows/R-CMD-check.yaml)

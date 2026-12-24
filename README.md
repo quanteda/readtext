@@ -5,7 +5,8 @@
 
 [![CRAN
 Version](https://www.r-pkg.org/badges/version/readtext)](https://CRAN.R-project.org/package=readtext)
-[![](https://img.shields.io/badge/devel%20version-0.92.1-royalblue.svg)](https://github.com/quanteda/readtext)
+[![Devel
+version](https://img.shields.io/github/r-package/v/quanteda/readtext?label=devel%20version&color=royalblue)](https://github.com/quanteda/readtext)
 [![Downloads](https://cranlogs.r-pkg.org/badges/readtext)](https://CRAN.R-project.org/package=readtext)
 [![Total
 Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readtext?color=orange)](https://CRAN.R-project.org/package=readtext)
@@ -131,7 +132,7 @@ all docvars and other meta-data.
 
 ``` r
 library("quanteda")
-## Package version: 4.3.1
+## Package version: 4.5.1
 ## Unicode version: 14.0
 ## ICU version: 71.1
 ## Parallel computing: 10 of 10 threads used.
@@ -146,13 +147,13 @@ rt_csv <- readtext(paste0(DATA_DIR, "/csv/inaugCorpus.csv"), text_field = "texts
 # create quanteda corpus
 corpus_csv <- corpus(rt_csv)
 summary(corpus_csv, 5)
-## Corpus consisting of 5 documents, showing 5 documents:
+## corpus of 5 documents, showing 5 documents:
 ## 
 ##               Text Types Tokens Sentences Year  President FirstName
-##  inaugCorpus.csv.1   625   1540        23 1789 Washington    George
-##  inaugCorpus.csv.2    96    147         4 1793 Washington    George
+##  inaugCorpus.csv.1   625   1540        24 1789 Washington    George
+##  inaugCorpus.csv.2    96    147         5 1793 Washington    George
 ##  inaugCorpus.csv.3   826   2578        37 1797      Adams      John
-##  inaugCorpus.csv.4   717   1927        41 1801  Jefferson    Thomas
+##  inaugCorpus.csv.4   717   1927        43 1801  Jefferson    Thomas
 ##  inaugCorpus.csv.5   804   2381        45 1805  Jefferson    Thomas
 ```
 
