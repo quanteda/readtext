@@ -98,7 +98,8 @@ get_json_object <- function(path, verbosity = 1, ...) {
     #     stop("You must have jsonlite installed to read json files.")
     #as.data.frame(jsonlite::fromJSON(path, flatten = TRUE, ...), stringsAsFactors = FALSE)
     tryCatch({
-        data.table::setDT(jsonlite::read_json(path, simplifyVector = TRUE))
+        data.table::setDT(flatten_object(
+            jsonlite::read_json(path, simplifyVector = TRUE, flatten = TRUE)))
     },
     error = function(e) {
         if (verbosity >= 1)
@@ -116,7 +117,8 @@ get_json_lines <- function(path, verbosity = 1, ...) {
         lines <- readLines(path, warn = FALSE)
         #jsonlite::fromJSON(lines[1], flatten = TRUE, ...) # this line seems not doing anything...
         data.table::rbindlist(
-            lapply(lines, function(x) jsonlite::fromJSON(stri_trim(x), flatten = TRUE, ...)),
+            lapply(lines, function(x) flatten_object(
+                jsonlite::fromJSON(stri_trim(x), flatten = TRUE, ...))),
             use.names = TRUE, fill = TRUE
         )
     },
@@ -124,6 +126,15 @@ get_json_lines <- function(path, verbosity = 1, ...) {
         if (verbosity >= 1)
             stop("This JSON file format is not supported.", call. = FALSE)
     })
+}
+
+# Make separate fields of nested objects, such as "user.name". In jsonlite,
+# flatten = TRUE does this for the objects in an array, but not for one object.
+flatten_object <- function(x) {
+    nested <- vapply(x, function(i) is.list(i) && !is.data.frame(i) && !is.null(names(i)), logical(1))
+    if (any(nested))
+        x <- flatten_object(c(x[!nested], unlist(x[nested], recursive = FALSE)))
+    x
 }
 
 

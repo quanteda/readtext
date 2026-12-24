@@ -685,6 +685,25 @@ test_that("test json files", {
     
 })
 
+test_that("nested objects in JSON files become separate docvars", {
+    f <- tempfile(fileext = ".json")
+    on.exit(unlink(f))
+    objects <- c('{"text": "a", "user": {"name": "Ann", "geo": {"lat": 1.5, "lon": 2}}}',
+                 '{"text": "b", "user": {"name": "Bo", "geo": {"lat": 3.5, "lon": 4}}}')
+    expected <- data.frame(text = c("a", "b"), user.name = c("Ann", "Bo"),
+                           user.geo.lat = c(1.5, 3.5), user.geo.lon = c(2L, 4L),
+                           stringsAsFactors = FALSE)
+    read_json <- function(lines) {
+        writeLines(lines, f)
+        as.data.frame(suppressMessages(readtext(f, text_field = "text")))[, -1]
+    }
+
+    # one object per line, an array, and a single object on several lines
+    expect_identical(read_json(objects), expected)
+    expect_identical(read_json(c("[", objects[1], ",", objects[2], "]")), expected)
+    expect_identical(read_json(gsub(", ", ",\n", objects[1])), expected[1, ])
+})
+
 if (.Platform$OS.type == "unix") {
     test_that("test readtext with folder", {
         expect_equal(
