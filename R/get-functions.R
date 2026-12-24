@@ -1,31 +1,53 @@
 ## txt format
-get_txt <- function(path, source, ...) {
-    con <- file(path, ...)
-    txt <- paste(readLines(con, warn = FALSE), collapse = "\n")
+get_txt <- function(path, source, encoding = "native.enc", ...) {
+    if (toupper(encoding) %in% c("UTF-8", "UTF8")) {
+        # mark the encoding instead of converting it, since a connection that
+        # converts the text drops everything after any invalid character
+        con <- file(path, ...)
+        txt <- readLines(con, warn = FALSE, encoding = "UTF-8")
+    } else {
+        con <- file(path, encoding = encoding, ...)
+        txt <- readLines(con, warn = FALSE)
+    }
+    txt <- paste(txt, collapse = "\n")
     close(con)
     data.frame(text = txt, stringsAsFactors = FALSE)
 }
 
 ## csv format
-get_csv <- function(path, text_field, docid_field, encoding, source, ...) {
+get_csv <- function(path, text_field, docid_field, encoding, source, verbosity = 1, ...) {
 
-    # Replace native.enc with UTF-8 if that's what it is
-    # http://r.789695.n4.nabble.com/Find-out-what-quot-native-enc-quot-corresponds-to-td4639208.html
-    if (encoding == "native.enc")
-        encoding <- strsplit(Sys.getlocale("LC_CTYPE"), "\\.")[[1]][2]
-    if (!encoding %in% c("Latin-1", "UTF-8")) {
-        # If the encoding is not one fread supports, open the file using R's native function
-        #  Use the encoding arg to open the file, pass all other args to fread
-        con <- file(path)
-        txt <- paste(readLines(con, encoding = encoding, warn = FALSE), collapse = "\n")
-        close(con)
-        result <- data.table::fread(input = txt, data.table = FALSE, stringsAsFactors = FALSE, ...)
-    } else {
-        result <- data.table::fread(input = path, data.table = FALSE, stringsAsFactors = FALSE, encoding = encoding, ...)
+    input <- path
+    if (encoding %in% c("native.enc", "unknown", "")) {
+        encoding <- if (l10n_info()[["UTF-8"]]) "UTF-8" else "unknown"
+    } else if (toupper(encoding) %in% c("UTF-8", "UTF8", "UTF-8-BOM")) {
+        encoding <- "UTF-8"
+    } else if (encoding != "Latin-1") {
+        # fread() does not support other encodings, so convert the file first
+        input <- tempfile("readtext-", fileext = ".csv")
+        on.exit(unlink(input), add = TRUE)
+        convert_to_utf8(path, input, encoding, verbosity)
+        encoding <- "UTF-8"
     }
+    result <- data.table::fread(input = input,
+                                data.table = FALSE, stringsAsFactors = FALSE, encoding = encoding, ...)
     result <- sort_fields(result, path, text_field)
     result <- add_docid(result, path, docid_field)
     return(result)
+}
+
+# Write a copy of a file that is converted to UTF-8. This converts the bytes, so
+# that the result does not depend on the locale.
+convert_to_utf8 <- function(path, path_utf8, encoding, verbosity = 1) {
+    bytes <- list(readBin(path, "raw", file.size(path)))
+    result <- iconv(bytes, from = encoding, to = "UTF-8")
+    if (is.na(result)) {
+        if (verbosity >= 1)
+            warning("File '", path, "' contains characters that are not valid in the encoding ",
+                    encoding, ".", call. = FALSE)
+        result <- iconv(bytes, from = encoding, to = "UTF-8", sub = "byte")
+    }
+    writeBin(charToRaw(result), path_utf8)
 }
 
 #  Dispatch to get_json_object or get_json_tweets depending on whether 
@@ -202,6 +224,10 @@ get_docx <- function(path, source, ...) {
 }
 
 get_doc <- function(path, source, ...) {
+
+    # RTF files are sometimes saved with the extension .doc
+    if (identical(readBin(path, "raw", 5), charToRaw("{\\rtf")))
+        return(get_rtf(path, source, ...))
 
     path <- normalizePath(path)
     txt <- antiword::antiword(as.character(path))

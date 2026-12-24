@@ -9,6 +9,10 @@ readtext (development version)
 * The error for a file that does not exist now names the file (#173).
 * Fixed the printing of readtext objects when the **tibble** package is not loaded (#177).
 * Fixed an error when reading `.zip` files created on macOS that include a `__MACOSX` folder (#89).
+* Fixed `.csv`, `.tsv`, and `.tab` files not being converted from the encoding specified in `encoding`, which caused an error for most encodings other than UTF-8 and Latin-1.
+* `readtext()` now warns when texts are not valid UTF-8, naming the files affected (#108).
+* Fixed text being lost after the first invalid character when reading a `.txt` file using `encoding = "UTF-8"`.
+* RTF files with the extension `.doc` can now be read (#164).
 
 readtext v0.91
 ==============
