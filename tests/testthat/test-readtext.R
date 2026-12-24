@@ -611,14 +611,14 @@ test_that("test for docx file", {
     )
 })
 
-test_that("docx and odt files keep tabs, line breaks and spaces", {
+test_that("docx and odt files keep headings, tabs, line breaks and spaces", {
     expect_identical(
         unname(as.character(readtext("../data/docx/tabs_breaks.docx"))),
         "Name\tAge\nAnn\nLee"
     )
     expect_identical(
         unname(as.character(readtext("../data/odt/tabs_breaks.odt"))),
-        "Name\tAge\nAnn Bo   Lee"
+        "People\nName\tAge\nAnn Bo   Lee"
     )
 })
 

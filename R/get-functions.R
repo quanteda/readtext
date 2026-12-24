@@ -207,7 +207,7 @@ get_odt <- function(path, source, ...) {
 	spaces <- xml2::xml_find_all(xml, "//text:s")
 	xml2::xml_text(spaces) <- strrep(" ", as.integer(xml2::xml_attr(
 		spaces, "text:c", ns = xml2::xml_ns(xml), default = "1")))
-	txt <- xml2::xml_text(xml2::xml_find_all(xml, "//text:p"))
+	txt <- xml2::xml_text(xml2::xml_find_all(xml, "//text:h | //text:p")) # headings and paragraphs
 	
 	txt <- txt[!grepl("^\\s*$", txt)] # Remove text which is just whitespace
 	txt <- paste0(txt, collapse = "\n")
