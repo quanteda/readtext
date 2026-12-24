@@ -1,3 +1,7 @@
+readtext (development version)
+==============================
+* The `text` column is now always character. Texts that look like numbers in delimited, `.json`, `.xml`, Excel and `.ods` files were converted before, so `007` became `7` and `1.50` became `1.5`. In delimited and `.json` files, an empty text in a column that otherwise looks numeric is now `""`. It was `NA`. The literal text `"NA"` in a `.json` file now stays as text. Numbers in the text field of Excel, `.ods` and `.json` files are written in full, such as `"100000"` (#198).
+
 readtext v0.93
 ==============
 * Fixed a bug in how `doc_id` values are made unique when the same identifiers occur in several files, which could produce duplicated `doc_id` values depending on the number of files and the depth of their path. Some `doc_id` values that were already unique also change, because the filename is no longer added when directory names are enough to distinguish the files: for example, `d1/f.csv/f.csv.1` becomes `d1/f.csv.1`.
