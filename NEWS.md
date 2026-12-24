@@ -1,6 +1,6 @@
 readtext (development version)
 ==============================
-* Nested objects in `.json` files now give one docvar per key, such as `user.name` and `user.id` for the object `user`. The docvar `user` held deparsed R code, or the documents were repeated for every key (#196).
+* Nested objects in `.json` files now give one docvar per key, such as `user.name` and `user.id` for the object `user`. The docvar `user` held deparsed R code, or the documents were repeated for every key. For these files, `docid_field = "user"` no longer works and needs the full name, such as `"user.id"`. In files with one object per line, an array such as `"tags": ["p", "q"]` is now one docvar and no longer repeats the document (#196).
 
 readtext v0.93
 ==============

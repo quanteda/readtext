@@ -64,7 +64,7 @@ get_json <- function(path, text_field, docid_field, encoding, source, verbosity 
             stop("Cannot use numeric text_field with json file")
         result <- get_json_object(path, verbosity, ...)
         if (is.null(result)){
-            result <- get_json_lines(path, verbosity, ...)
+            result <- get_json_lines(path, text_field, verbosity, ...)
         } 
         if (!is.null(result)){
             result <- sort_fields(result, path, text_field)
@@ -109,18 +109,23 @@ get_json_object <- function(path, verbosity = 1, ...) {
 }
 
 #' @importFrom data.table rbindlist
-get_json_lines <- function(path, verbosity = 1, ...) {
+get_json_lines <- function(path, text_field, verbosity = 1, ...) {
     # if (!requireNamespace("jsonlite", quietly = TRUE))
     #     stop("You must have jsonlite installed to read json files.")
 
     tryCatch({
         lines <- readLines(path, warn = FALSE)
         #jsonlite::fromJSON(lines[1], flatten = TRUE, ...) # this line seems not doing anything...
-        data.table::rbindlist(
-            lapply(lines, function(x) flatten_object(
-                jsonlite::fromJSON(stri_trim(x), flatten = TRUE, ...))),
+        result <- data.table::rbindlist(
+            lapply(lines, function(x) object_to_row(flatten_object(
+                jsonlite::fromJSON(stri_trim(x), flatten = TRUE, ...)), text_field[1])),
             use.names = TRUE, fill = TRUE
         )
+        # drop the empty field "user" of lines with "user": null, if other lines
+        # have fields such as "user.name"
+        is_parent <- vapply(names(result), function(x) any(startsWith(names(result), paste0(x, "."))), logical(1))
+        is_empty <- vapply(result, function(x) all(is.na(x)), logical(1))
+        result[, !(is_parent & is_empty), with = FALSE]
     },
     error = function(e) {
         if (verbosity >= 1)
@@ -134,6 +139,18 @@ flatten_object <- function(x) {
     nested <- vapply(x, function(i) is.list(i) && !is.data.frame(i) && !is.null(names(i)), logical(1))
     if (any(nested))
         x <- flatten_object(c(x[!nested], unlist(x[nested], recursive = FALSE)))
+    x
+}
+
+# Make one row of the fields of an object. An array stays in one field, so that
+# it does not repeat the document. If the text field is an array, every element
+# is a document, and arrays of the same length belong to these documents.
+object_to_row <- function(x, text_field) {
+    if (is.data.frame(x)) # a line can also hold an array of objects
+        return(x)
+    x[lengths(x) == 0] <- NA
+    is_array <- vapply(x, is.list, logical(1)) | !lengths(x) %in% c(1, length(x[[text_field]]))
+    x[is_array] <- lapply(x[is_array], list)
     x
 }
 
