@@ -15,12 +15,20 @@ DATA_DIR <- system.file("extdata/", package = "readtext")
 readtext(paste0(DATA_DIR, "/txt/UDHR/*"))
 
 ## -----------------------------------------------------------------------------
+# Specify the encoding of each file, based on its language
+files <- list.files(paste0(DATA_DIR, "/txt/EU_manifestos"), full.names = TRUE)
+language <- sapply(strsplit(basename(files), "_"), "[", 4)
+encodings <- rep("ISO-8859-1", length(files))
+encodings[language %in% c("hu", "pl", "si")] <- "ISO-8859-2"
+encodings[language == "lv"] <- "ISO-8859-4"
+encodings[language == "gr"] <- "ISO-8859-7"
+
 # Manifestos with docvars from filenames
-readtext(paste0(DATA_DIR, "/txt/EU_manifestos/*.txt"),
+readtext(files,
          docvarsfrom = "filenames", 
          docvarnames = c("unit", "context", "year", "language", "party"),
          dvsep = "_", 
-         encoding = "ISO-8859-1")
+         encoding = encodings)
 
 ## -----------------------------------------------------------------------------
 # Recurse through subdirectories
@@ -43,7 +51,7 @@ readtext(paste0(DATA_DIR, "/json/inaugural_sample.json"), text_field = "texts")
 (rt_pdf <- readtext(paste0(DATA_DIR, "/pdf/UDHR/*.pdf"), 
                     docvarsfrom = "filenames", 
                     docvarnames = c("document", "language"),
-                    sep = "_"))
+                    dvsep = "_"))
 
 ## -----------------------------------------------------------------------------
 ## Read in Word data (.docx)
@@ -67,7 +75,7 @@ corpus_csv <- corpus(rt_csv)
 summary(corpus_csv, 5)
 }
 
-## ---- message = FALSE---------------------------------------------------------
+## ----message = FALSE----------------------------------------------------------
 # Load stringi package
 require("stringi")
 
@@ -140,4 +148,16 @@ if (require("quanteda")) {
 corpus_txts <- corpus(txts)
 summary(corpus_txts, 5)
 }
+
+## -----------------------------------------------------------------------------
+# create a small TEI file
+tei_file <- tempfile(fileext = ".xml")
+writeLines('<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader><title>An example</title></teiHeader>
+  <text><body><p>First paragraph.</p><p>Second paragraph.</p></body></text>
+</TEI>', tei_file)
+
+# read the paragraphs, separated by a new line
+tei <- readtext(tei_file, text_field = "//d1:p", collapse = "\n")
+cat(tei$text)
 

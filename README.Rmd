@@ -9,15 +9,12 @@ knitr::opts_chunk$set(
   fig.path = "images/"
 )
 ```
-```{r echo=FALSE, results="hide", message=FALSE}
-library("badger")
-```
 
 # readtext: Import and handling for plain and formatted text files
 
 <!-- badges: start -->
 [![CRAN Version](https://www.r-pkg.org/badges/version/readtext)](https://CRAN.R-project.org/package=readtext)
-`r badge_devel("quanteda/readtext", "royalblue")`
+[![Devel version](https://img.shields.io/github/r-package/v/quanteda/readtext?label=devel%20version&color=royalblue)](https://github.com/quanteda/readtext)
 [![Downloads](https://cranlogs.r-pkg.org/badges/readtext)](https://CRAN.R-project.org/package=readtext)
 [![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/readtext?color=orange)](https://CRAN.R-project.org/package=readtext)
 [![R-CMD-check](https://github.com/quanteda/readtext/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/quanteda/readtext/actions/workflows/R-CMD-check.yaml)
@@ -35,7 +32,7 @@ An R package for reading text files in all their various formats, by Ken Benoit,
 
 **readtext** accepts filemasks, so that you can specify a pattern to load multiple texts, and these texts can even be of multiple types.  **readtext** is smart enough to process them correctly, returning a data.frame with a primary field "text" containing a character vector of the texts, and additional columns of the data.frame as found in the document variables from the source files.
 
-As encoding can also be a challenging issue for those reading in texts, we include functions for diagnosing encodings on a file-by-file basis, and allow you to specify vectorized input encodings to read in file types with individually set (and different) encodings.  (All encoding functions are handled by the **stringi** package.)
+As encoding can also be a challenging issue for those reading in texts, we include functions for diagnosing encodings on a file-by-file basis, and allow you to specify vectorized input encodings to read in file types with individually set (and different) encodings.  (The functions for diagnosing encodings use the **stringi** package.)
 
 ## How to Install
 

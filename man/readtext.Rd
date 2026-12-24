@@ -50,7 +50,9 @@ below.}
 kind that can be read by \code{\link[xml2:read_xml]{xml2::read_xml()}} and navigated through
 \code{\link[xml2:xml_find_all]{xml2::xml_find_all()}}. For xml files, an additional
 argument \code{collapse} may be passed through \code{...} that names the character(s) to use in
-appending different text elements together.}
+appending different text elements together. If the file has a default
+namespace, as TEI files do, then the element names in an XPath
+expression need the prefix \code{d1}, for instance \code{text_field = "//d1:p"}.}
 \item{\code{pdf}}{pdf formatted files, converted through \pkg{pdftools}.}
 \item{\code{odt}}{Open Document Text formatted files.}
 \item{\verb{doc, docx}}{Microsoft Word formatted files.}
@@ -155,7 +157,7 @@ DATA_DIR <- system.file("extdata/", package = "readtext")
 (rt1 <- readtext(paste0(DATA_DIR, "/txt/UDHR/*")))
 
 # manifestos with docvars from filenames
-(rt2 <- readtext(paste0(DATA_DIR, "/txt/EU_manifestos/*.txt"),
+(rt2 <- readtext(paste0(DATA_DIR, "/txt/EU_manifestos/*_en_*.txt"),
                  docvarsfrom = "filenames", 
                  docvarnames = c("unit", "context", "year", "language", "party"),
                  encoding = "LATIN1"))

@@ -34,7 +34,9 @@
 #'   kind that can be read by [xml2::read_xml()] and navigated through 
 #'   [xml2::xml_find_all()]. For xml files, an additional
 #'   argument `collapse` may be passed through `...` that names the character(s) to use in 
-#'   appending different text elements together.}
+#'   appending different text elements together. If the file has a default
+#'   namespace, as TEI files do, then the element names in an XPath
+#'   expression need the prefix `d1`, for instance `text_field = "//d1:p"`.}
 #'   \item{`pdf`}{pdf formatted files, converted through \pkg{pdftools}.}  
 #'   \item{`odt`}{Open Document Text formatted files.}
 #'   \item{`doc, docx`}{Microsoft Word formatted files.}
@@ -122,7 +124,7 @@
 #' (rt1 <- readtext(paste0(DATA_DIR, "/txt/UDHR/*")))
 #' 
 #' # manifestos with docvars from filenames
-#' (rt2 <- readtext(paste0(DATA_DIR, "/txt/EU_manifestos/*.txt"),
+#' (rt2 <- readtext(paste0(DATA_DIR, "/txt/EU_manifestos/*_en_*.txt"),
 #'                  docvarsfrom = "filenames", 
 #'                  docvarnames = c("unit", "context", "year", "language", "party"),
 #'                  encoding = "LATIN1"))
@@ -253,7 +255,9 @@ readtext <- function(file, ignore_missing_files = FALSE, text_field = NULL,
 
     if (docvarsfrom %in% c("filepaths", "filenames")) {
         docvar <- get_docvars_filenames(files, dvsep, docvarnames, docvarsfrom == "filepaths", verbosity)
-        result <- cbind(result, impute_types(docvar))
+        # repeat the values for each of the documents that a file contains
+        docvar <- impute_types(docvar)[rep(seq_along(files), lengths(ids)), , drop = FALSE]
+        result <- cbind(result, docvar)
     }
 
     # change rownames to doc_id

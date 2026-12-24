@@ -50,13 +50,23 @@ readtext(paste0(DATA_DIR, "/txt/UDHR/*"))
 
 We can specify document-level metadata (`docvars`) based on the file names or on a separate data.frame. Below we take the docvars from the filenames (`docvarsfrom = "filenames"`) and set the names for each variable (`docvarnames = c("unit", "context", "year", "language", "party")`). The command `dvsep = "_"` determines the separator (a regular expression character string) included in the filenames to delimit the `docvar` elements. 
 
+These files are in different encodings: most are in ISO-8859-1, but those in Greek, Latvian, and the central European languages are not. We therefore specify an encoding for each file, in the same order as the files. If you do not know the encoding of a file, the function `encoding()` can suggest the most likely one.
+
 ```{r}
+# Specify the encoding of each file, based on its language
+files <- list.files(paste0(DATA_DIR, "/txt/EU_manifestos"), full.names = TRUE)
+language <- sapply(strsplit(basename(files), "_"), "[", 4)
+encodings <- rep("ISO-8859-1", length(files))
+encodings[language %in% c("hu", "pl", "si")] <- "ISO-8859-2"
+encodings[language == "lv"] <- "ISO-8859-4"
+encodings[language == "gr"] <- "ISO-8859-7"
+
 # Manifestos with docvars from filenames
-readtext(paste0(DATA_DIR, "/txt/EU_manifestos/*.txt"),
+readtext(files,
          docvarsfrom = "filenames", 
          docvarnames = c("unit", "context", "year", "language", "party"),
          dvsep = "_", 
-         encoding = "ISO-8859-1")
+         encoding = encodings)
 ```
 
 **readtext** can also curse through subdirectories. In our example, the folder `txt/movie_reviews` contains two subfolders (called `neg` and `pos`). We can load all texts included in both folders. 
@@ -102,7 +112,7 @@ In the example below we load all .pdf files stored in the `UDHR` folder, and det
 (rt_pdf <- readtext(paste0(DATA_DIR, "/pdf/UDHR/*.pdf"), 
                     docvarsfrom = "filenames", 
                     docvarnames = c("document", "language"),
-                    sep = "_"))
+                    dvsep = "_"))
 ```
 
 
@@ -253,4 +263,21 @@ if (require("quanteda")) {
 corpus_txts <- corpus(txts)
 summary(corpus_txts, 5)
 }
+```
+
+## 4.3 Read TEI and other XML files that have a namespace
+
+Texts can be extracted from an XML file by supplying an XPath expression as the `text_field`. Some formats, such as [TEI](https://tei-c.org/), declare a default namespace. The element names then need the prefix `d1`, since an expression such as `"//p"` will not match any elements.
+
+```{r}
+# create a small TEI file
+tei_file <- tempfile(fileext = ".xml")
+writeLines('<TEI xmlns="http://www.tei-c.org/ns/1.0">
+  <teiHeader><title>An example</title></teiHeader>
+  <text><body><p>First paragraph.</p><p>Second paragraph.</p></body></text>
+</TEI>', tei_file)
+
+# read the paragraphs, separated by a new line
+tei <- readtext(tei_file, text_field = "//d1:p", collapse = "\n")
+cat(tei$text)
 ```

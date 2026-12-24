@@ -1247,3 +1247,44 @@ test_that("RTF files with the extension .doc can be read (#164)", {
     expect_identical(readtext(f)$text, "Hello from RTF")
     expect_identical(readtext(f)$doc_id, basename(f))
 })
+
+test_that("docvars from filenames are matched to the documents of each file (#9)", {
+    tmp_dir <- tempfile("docvars")
+    dir.create(tmp_dir)
+    on.exit(unlink(tmp_dir, recursive = TRUE))
+    write_csv <- function(name, texts) {
+        writeLines(c("text,n", paste0(texts, ",", seq_along(texts))), file.path(tmp_dir, name))
+    }
+    read_docvars <- function(...) {
+        readtext(file.path(tmp_dir, "*.csv"), text_field = "text",
+                 docvarnames = c("country", "year"), ...)
+    }
+
+    # the same number of documents in each file
+    write_csv("fr_2002.csv", c("fr one", "fr two"))
+    write_csv("uk_2001.csv", c("uk one", "uk two"))
+    rt <- read_docvars(docvarsfrom = "filenames")
+    expect_identical(rt$text, c("fr one", "fr two", "uk one", "uk two"))
+    expect_identical(rt$country, c("fr", "fr", "uk", "uk"))
+    expect_identical(rt$year, c(2002L, 2002L, 2001L, 2001L))
+    # together with those from the contents of the files
+    expect_identical(rt$n, c(1L, 2L, 1L, 2L))
+
+    # different numbers of documents
+    write_csv("de_2003.csv", "de one")
+    rt <- read_docvars(docvarsfrom = "filenames")
+    expect_identical(rt$country, c("de", "fr", "fr", "uk", "uk"))
+    rt <- readtext(file.path(tmp_dir, "*.csv"), text_field = "text",
+                   docvarsfrom = "filepaths", dvsep = "/")
+    expect_identical(rt[[ncol(rt)]], rep(c("de_2003.csv", "fr_2002.csv", "uk_2001.csv"), c(1, 2, 2)))
+})
+
+test_that("TEI files can be read using an XPath expression (#111)", {
+    f <- tempfile(fileext = ".xml")
+    on.exit(unlink(f))
+    writeLines(paste0(
+        '<TEI xmlns="http://www.tei-c.org/ns/1.0"><teiHeader><title>Title</title></teiHeader>',
+        '<text><body><p>First.</p><p>Second.</p></body></text></TEI>'
+    ), f)
+    expect_identical(readtext(f, text_field = "//d1:p", collapse = "\n")$text, "First.\nSecond.")
+})
