@@ -611,6 +611,17 @@ test_that("test for docx file", {
     )
 })
 
+test_that("docx and odt files keep tabs, line breaks and spaces", {
+    expect_identical(
+        unname(as.character(readtext("../data/docx/tabs_breaks.docx"))),
+        "Name\tAge\nAnn\nLee"
+    )
+    expect_identical(
+        unname(as.character(readtext("../data/odt/tabs_breaks.odt"))),
+        "Name\tAge\nAnn Bo   Lee"
+    )
+})
+
 test_that("test for doc file", {
     skip_on_os("windows")  
     expected <- paste(rep(c("The quick brown fox jumps over the lazy dog."), 10), collapse = " ")
