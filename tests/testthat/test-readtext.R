@@ -902,6 +902,8 @@ test_that("doc_id is unique when the same ids occur in several files", {
     tmp_dir <- tempfile()
     dir.create(tmp_dir)
     on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
+    # tempfile() can use backslashes on Windows, but the path is split by "/" below
+    tmp_dir <- normalizePath(tmp_dir, winslash = "/")
     df <- data.frame(doc_id = c("doc1", "doc2"), text = c("a", "b"))
     read_ids <- function(files) {
         for (f in files) {
@@ -913,7 +915,8 @@ test_that("doc_id is unique when the same ids occur in several files", {
 
     # number of files below, equal to, and above the number of path components
     depth <- length(strsplit(file.path(tmp_dir, "f.csv"), "/")[[1]])
-    for (n in depth + -1:1) {
+    # (but always more than one, since otherwise the ids are already unique)
+    for (n in unique(pmax(depth + -1:1, 2))) {
         # same directory: distinguished by filename
         names <- sprintf("f%02d.csv", seq_len(n))
         expect_identical(

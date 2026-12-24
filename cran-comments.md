@@ -1,19 +1,27 @@
 ## Purpose
 
-* Fixes broken link to fread() noted by CRAN (in NOTE).
+* Fixes bugs in how document identifiers, document variables, and encodings are assigned when reading multiple files.
+* Adds a `sep` argument to `readtext()` for delimited files.
+* Removes temporary files after reading archives and `.docx` and `.odt` files.
+
+See NEWS.md for the full list of changes.
 
 ## Test environments
 
-* local OS X install, R 4.5.1
-* local macOS 15.5, R 4.5.1
-* Windows release via devtools::check_win_release()
-* Windows devel via devtools::check_win_devel()
-* Windows oldrelease via devtools::check_win_oldrelease()
+* local macOS 27.3, R 4.6.2
+* GitHub Actions: macOS (release), Windows (release), Ubuntu (devel, release, oldrel-1)
+* R-hub: Linux, Windows, and macOS arm64 (R-devel)
+* win-builder: Windows (devel, release, oldrelease)
 
 ## R CMD check results
 
-No ERRORS, NOTES, WARNINGS.
+0 errors | 0 warnings | 1 note
+
+* win-builder reports a possibly invalid URL, https://www.un.org/en/about-us/universal-declaration-of-human-rights, with the status 403 (Forbidden). The URL is correct and opens in a browser, but the site refuses automated requests. It is unchanged from the version on CRAN.
 
 ## Reverse dependencies
 
-No errors when running `revdepcheck::revdep_check()`.
+We checked 16 reverse dependencies using `revdepcheck::revdep_check()`, comparing R CMD check results across the CRAN and development versions of this package.
+
+* We saw 0 new problems
+* We failed to check 0 packages
