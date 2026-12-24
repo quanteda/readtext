@@ -71,3 +71,74 @@ test_that("test encoding handling (skipped on travis and CRAN", {
     encodedreadtxts <- readtext(filenames, encoding = fileencodings)
     expect_equal(dim(encodedreadtxts), c(39, 2))
 })
+
+test_that("delimited files are converted from the encoding specified", {
+    tmp_dir <- tempfile("delimited")
+    dir.create(tmp_dir)
+    on.exit(unlink(tmp_dir, recursive = TRUE))
+    write_encoded <- function(name, text, encoding) {
+        f <- file.path(tmp_dir, name)
+        writeBin(iconv(enc2utf8(text), "UTF-8", encoding, toRaw = TRUE)[[1]], f)
+        f
+    }
+
+    russian <- "\u041f\u0440\u0438\u0432\u0435\u0442"
+    french <- "caf\u00e9"
+    for (enc in c("windows-1251", "UTF-16LE", "UTF-8", "utf-8")) {
+        f <- write_encoded("russian.csv", paste0("id,text\n1,", russian, "\n2,b\n"), enc)
+        rt <- readtext(f, text_field = "text", encoding = enc)
+        expect_equal(rt$text, c(russian, "b"), info = enc)
+        expect_equal(rt$id, 1:2, info = enc)
+    }
+    for (enc in c("latin1", "LATIN1", "ISO-8859-1")) {
+        f <- write_encoded("french.tsv", paste0("id\ttext\n1\t", french, "\n"), enc)
+        rt <- readtext(f, text_field = "text", encoding = enc)
+        expect_equal(rt$text, french, info = enc)
+    }
+
+    # as for the same text in a plain text file
+    f_txt <- write_encoded("russian.txt", russian, "windows-1251")
+    f_csv <- write_encoded("russian.csv", paste0("text\n", russian, "\n"), "windows-1251")
+    skip_if_not(l10n_info()[["UTF-8"]])
+    expect_equal(readtext(f_txt, encoding = "windows-1251")$text,
+                 readtext(f_csv, encoding = "windows-1251")$text)
+
+    # characters that are not valid in the encoding
+    f <- write_encoded("notascii.csv", paste0("text\n", french, "\n"), "UTF-8")
+    expect_warning(rt <- readtext(f, encoding = "ASCII"), "notascii.csv")
+    expect_identical(nrow(rt), 1L)
+    expect_silent(readtext(f, encoding = "ASCII", verbosity = 0))
+})
+
+test_that("a warning is given for texts that are not valid UTF-8 (#108)", {
+    skip_if_not(l10n_info()[["UTF-8"]])
+    tmp_dir <- tempfile("invalid")
+    dir.create(tmp_dir)
+    on.exit(unlink(tmp_dir, recursive = TRUE))
+
+    latin1 <- c(charToRaw("caf"), as.raw(0xe9), charToRaw("\n"))
+    f_txt <- file.path(tmp_dir, "latin1.txt")
+    f_csv <- file.path(tmp_dir, "latin1.csv")
+    f_ok <- file.path(tmp_dir, "ok.txt")
+    writeBin(latin1, f_txt)
+    writeBin(c(charToRaw("text\n"), latin1), f_csv)
+    writeBin(charToRaw(enc2utf8("caf\u00e9\n")), f_ok)
+
+    for (f in c(f_txt, f_csv)) {
+        expect_warning(readtext(f, encoding = "UTF-8"), basename(f), fixed = TRUE)
+        expect_silent(readtext(f, encoding = "UTF-8", verbosity = 0))
+        expect_silent(readtext(f, encoding = "latin1"))
+    }
+    # text after the invalid character is not lost
+    writeBin(c(latin1, charToRaw("second line\n")), f_txt)
+    expect_warning(rt <- readtext(f_txt, encoding = "UTF-8"), "latin1.txt")
+    expect_match(rt$text, "second line", fixed = TRUE, useBytes = TRUE)
+    expect_silent(readtext(f_ok, encoding = "UTF-8"))
+
+    # one warning, naming only the files affected
+    w <- capture_warnings(readtext(c(f_txt, f_csv, f_ok), encoding = "UTF-8"))
+    expect_length(w, 1)
+    expect_match(w, "latin1.txt", fixed = TRUE)
+    expect_match(w, "latin1.csv", fixed = TRUE)
+    expect_false(grepl("ok.txt", w, fixed = TRUE))
+})

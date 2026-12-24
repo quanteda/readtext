@@ -226,6 +226,8 @@ readtext <- function(file, ignore_missing_files = FALSE, text_field = NULL,
         get_source(x, text_field = text_field, docid_field = docid_field, 
                    encoding = e, source = source, verbosity = verbosity, sep = sep, ...)
     }, files, encoding, SIMPLIFY = FALSE)
+    if (verbosity >= 1)
+        warn_invalid(sources, files)
 
     # combine all of the data.frames returned
     result <- data.frame(doc_id = "",
@@ -265,6 +267,23 @@ readtext <- function(file, ignore_missing_files = FALSE, text_field = NULL,
     result
 }
 
+## Warn if any of the texts are not valid in their encoding, which happens when a
+## file is not in the encoding that was used to read it. Text that is not marked
+## as having an encoding can only be checked when the locale uses UTF-8.
+warn_invalid <- function(sources, files, max_files = 5) {
+    if (!l10n_info()[["UTF-8"]])
+        return(invisible())
+    invalid <- !vapply(sources, function(x) all(validEnc(as.character(x$text))), logical(1))
+    if (any(invalid)) {
+        files <- unique(basename(files[invalid]))
+        warning("Some texts are not valid UTF-8, so may be in a different encoding: ",
+                paste0("'", utils::head(files, max_files), "'", collapse = ", "),
+                if (length(files) > max_files) paste(" and", length(files) - max_files, "more"),
+                ". Use the encoding argument to specify the encoding of the files.",
+                call. = FALSE)
+    }
+}
+
 ## Read each file as appropriate, calling the get_* functions for recognized
 ## file types
 get_source <- function(path, text_field, docid_field, replace_specialchar = FALSE, verbosity = 1, sep = NULL, ...,
@@ -290,9 +309,9 @@ get_source <- function(path, text_field, docid_field, replace_specialchar = FALS
 
     result <- switch(ext,
                txt = get_txt(path, ...),
-               csv = get_csv(path, text_field, docid_field, sep = if (is.null(sep)) "," else sep, ...),
-               tsv = get_csv(path, text_field, docid_field, sep = if (is.null(sep)) "\t" else sep, ...),
-               tab = get_csv(path, text_field, docid_field, sep = if (is.null(sep)) "\t" else sep, ...),
+               csv = get_csv(path, text_field, docid_field, sep = if (is.null(sep)) "," else sep, verbosity = verbosity, ...),
+               tsv = get_csv(path, text_field, docid_field, sep = if (is.null(sep)) "\t" else sep, verbosity = verbosity, ...),
+               tab = get_csv(path, text_field, docid_field, sep = if (is.null(sep)) "\t" else sep, verbosity = verbosity, ...),
                json = get_json(path, text_field, docid_field, verbosity = verbosity, ...),
                xml = get_xml(path, text_field, verbosity = verbosity, ...), 
                html = get_html(path, verbosity = verbosity, ...),

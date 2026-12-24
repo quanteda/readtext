@@ -30,7 +30,8 @@ test_that("test encoding function on simple text files", {
 test_that("test encoding function on simple text files, Russian 8-bit encoding", {
     cat(iconv("Это предложение на русском языке.", from = "UTF-8", to = "KOI8-R"),
               file = (tempf <- tempfile(fileext = ".txt")))
-    rt <- readtext(tempf)
+    # this warns that the text is not valid UTF-8, if that is the native encoding
+    rt <- readtext(tempf, verbosity = 0)
     enc <- encoding(rt, verbose = FALSE)
     expect_equal(
         enc,

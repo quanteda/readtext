@@ -120,10 +120,9 @@ test_that("test zip file", {
     skip_on_cran()
     skip_on_os("windows")
     DATA_DIR <- system.file("extdata/", package = "readtext")
-        expect_equal(
-        length(as.character(readtext(paste0(DATA_DIR, "/data_files_encodedtexts.zip")))),
-        36
-    )
+    # these files are in different encodings, which can cause a warning
+    rt <- suppressWarnings(readtext(paste0(DATA_DIR, "/data_files_encodedtexts.zip")))
+    expect_equal(length(as.character(rt)), 36)
 })
 
 test_that("test warning for unrecognized filetype", {
@@ -1239,4 +1238,12 @@ test_that("the __MACOSX folder in zip files created on macOS is ignored (#89)", 
         expect_identical(rt$doc_id, c("one file.txt", "two.txt"))
         expect_identical(rt$text, c("First text", "Second text"))
     }
+})
+
+test_that("RTF files with the extension .doc can be read (#164)", {
+    f <- tempfile("rtf", fileext = ".doc")
+    on.exit(unlink(f))
+    writeLines("{\\rtf1\\ansi Hello from RTF\\par}", f)
+    expect_identical(readtext(f)$text, "Hello from RTF")
+    expect_identical(readtext(f)$doc_id, basename(f))
 })
