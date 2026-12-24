@@ -1088,3 +1088,39 @@ test_that("temporary files from docx and odt files are removed (#180)", {
     expect_error(readtext(f_odt))
     expect_identical(temp_dirs(), before)
 })
+
+test_that("temporary files from zip and tar archives are removed (#180)", {
+    temp_dirs <- function() list.files(tempdir(), pattern = "^readtext-")
+
+    before <- temp_dirs()
+    archives <- c("../data/zip/test.zip", "../data/tar/test.tar",
+                  "../data/targz/test.tar.gz", "../data/tarbz/test.tar.bz")
+    for (f in archives) {
+        expect_equal(nrow(readtext(f)), 4)
+        expect_identical(temp_dirs(), before)
+    }
+    # several archives in one call
+    expect_equal(nrow(readtext(archives)), 16)
+    expect_identical(temp_dirs(), before)
+
+    tmp_dir <- tempfile()
+    dir.create(tmp_dir)
+    on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
+
+    # an archive inside an archive
+    f_nested <- file.path(normalizePath(tmp_dir, winslash = "/"), "nested.tar")
+    file.copy("../data/zip/test.zip", file.path(tmp_dir, "inner.zip"))
+    wd <- setwd(tmp_dir)
+    tryCatch(utils::tar(f_nested, "inner.zip", tar = "internal"), finally = setwd(wd))
+    expect_equal(nrow(readtext(f_nested)), 4)
+    expect_identical(temp_dirs(), before)
+
+    # also when a later file is missing, or a file cannot be read
+    expect_error(readtext(c("../data/zip/test.zip", "../data/zip/nonexistent.txt")))
+    expect_identical(temp_dirs(), before)
+    expect_error(readtext("../data/zip/test.zip", encoding = c("UTF-8", "UTF-8")))
+    expect_identical(temp_dirs(), before)
+
+    # the archive itself is kept
+    expect_true(all(file.exists(archives)))
+})

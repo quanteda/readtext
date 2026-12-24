@@ -195,7 +195,10 @@ readtext <- function(file, ignore_missing_files = FALSE, text_field = NULL,
     # TODO: files need to be imported as they are discovered. Currently
     # list_files() uses a lot of storage space for temporary files when there
     # are a lot of archives.
-    files <- list_files(file, ignore_missing_files, FALSE, cache, verbosity)
+    extracted <- new.env(parent = emptyenv())
+    extracted$dirs <- character()
+    on.exit(unlink(extracted$dirs, recursive = TRUE), add = TRUE)
+    files <- list_files(file, ignore_missing_files, FALSE, cache, verbosity, extracted = extracted)
     if (length(encoding) == 1) {
         encoding <- rep(encoding, length(files))
     } else {

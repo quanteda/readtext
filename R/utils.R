@@ -109,11 +109,15 @@ get_temp <- function(prefix = "readtext-", temp_dir = NULL, directory = FALSE, s
 #  doesn't work either. We also can't test whether a pattern is a regular file
 #  by looking at the extension, because '/path/to/*.zip' is a glob expression
 #  with a 'zip' extension.
-list_files <- function(x, ignore_missing = FALSE, last_round = FALSE, list_file = TRUE, verbosity = 1) {
+#  Directories to which archives are extracted are recorded in extracted$dirs,
+#  if an environment is supplied, so that the caller can remove them after
+#  reading the files.
+list_files <- function(x, ignore_missing = FALSE, last_round = FALSE, list_file = TRUE, verbosity = 1,
+                       extracted = NULL) {
     if (!(ignore_missing || (length(x) > 0)))
         stop("File '", x, "' does not exist.")
 
-    file <- unlist(lapply(x, function (x) list_file(x, ignore_missing, last_round, list_file, verbosity)))
+    file <- unlist(lapply(x, function (x) list_file(x, ignore_missing, last_round, list_file, verbosity, extracted)))
 
     if (is.null(file))
         return(character(0))
@@ -122,7 +126,7 @@ list_files <- function(x, ignore_missing = FALSE, last_round = FALSE, list_file 
 
 
 #' @import stringi
-list_file <- function(file, ignore_missing, last_round, cache, verbosity = 1) {
+list_file <- function(file, ignore_missing, last_round, cache, verbosity = 1, extracted = NULL) {
     #  Remove "file" scheme
     file <- stri_replace_first_regex(file, "^file://", "")
     scheme <- stri_match_first_regex(file, "^([A-Za-z][A-Za-z0-9+.-]+)://")[, 2]
@@ -130,7 +134,7 @@ list_file <- function(file, ignore_missing, last_round, cache, verbosity = 1) {
     # If not a URL (or a file:// URL) , treat it as a local file
     if (!is.na(scheme)) {
         return(list_files(download_remote(file, ignore_missing, cache, verbosity),
-                          ignore_missing, FALSE, verbosity))
+                          ignore_missing, FALSE, verbosity, extracted = extracted))
     }
     
     # Now, special local files
@@ -138,8 +142,8 @@ list_file <- function(file, ignore_missing, last_round, cache, verbosity = 1) {
     if (ext %in% c("zip", "gz", "tar", "bz")) {
         if (verbosity >= 3)
             message(", unpacking .", ext, " archive", appendLF = FALSE)
-        return(list_files(extract_archive(file, ignore_missing = ignore_missing), 
-                          ignore_missing, FALSE, verbosity))
+        return(list_files(extract_archive(file, ignore_missing = ignore_missing, extracted = extracted), 
+                          ignore_missing, FALSE, verbosity, extracted = extracted))
     }
     
     #  At this point, it may be a simple local file or a glob pattern, but as
@@ -150,7 +154,7 @@ list_file <- function(file, ignore_missing, last_round, cache, verbosity = 1) {
         #  pattern, which means that it is definitely not a glob pattern this
         #  time
         if (dir.exists(file))
-            return(list_files(file.path(file, "*"), ignore_missing, FALSE, verbosity))
+            return(list_files(file.path(file, "*"), ignore_missing, FALSE, verbosity, extracted = extracted))
         
         if (!(ignore_missing || file.exists(file)))
             stop("File '", file, "' does not exist.")
@@ -163,17 +167,20 @@ list_file <- function(file, ignore_missing, last_round, cache, verbosity = 1) {
         if (verbosity >= 3) message(", using glob pattern")
         file <- Sys.glob(file)
         return(
-            list_files(file, ignore_missing, TRUE, verbosity)
+            list_files(file, ignore_missing, TRUE, verbosity, extracted = extracted)
         )
     }
 }
 
 
-extract_archive <- function(file, ignore_missing) {
+extract_archive <- function(file, ignore_missing, extracted = NULL) {
     if (!(ignore_missing || file.exists(file)))
         stop("File '", file, "' does not exist.")
 
     path <- get_temp(directory = TRUE)
+    # record this before extracting, so that it is removed if extraction fails
+    if (!is.null(extracted))
+        extracted$dirs <- c(extracted$dirs, path)
     ext <- tolower(tools::file_ext(file))
     if (ext %in% c("zip", "docx", "odt")) {
         utils::unzip(file, exdir = path)
