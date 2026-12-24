@@ -82,20 +82,21 @@ test_that("test structured readtext with glob-style mask", {
 
 
 test_that("test remote text file", {
+    skip_on_cran()
     expect_equal(
-        as.character(readtext("https://raw.githubusercontent.com/kbenoit/readtext/master/tests/data/fox/fox.txt")),
+        as.character(readtext("https://raw.githubusercontent.com/quanteda/readtext/main/tests/data/fox/fox.txt")),
         c(fox.txt = "The quick brown fox jumps over the lazy dog.")
     )
     # ignore_missing_files with an existing file should make no difference
     expect_equal(
-        as.character(readtext("https://raw.githubusercontent.com/kbenoit/readtext/master/tests/data/fox/fox.txt",
+        as.character(readtext("https://raw.githubusercontent.com/quanteda/readtext/main/tests/data/fox/fox.txt",
                        ignore_missing_files = TRUE)),
         c(fox.txt = "The quick brown fox jumps over the lazy dog.")
     )
     
     # ingores parameters in URL
     expect_equal(
-        as.character(readtext("https://raw.githubusercontent.com/kbenoit/readtext/master/tests/data/fox/fox.txt?x=1&y=2",
+        as.character(readtext("https://raw.githubusercontent.com/quanteda/readtext/main/tests/data/fox/fox.txt?x=1&y=2",
                        ignore_missing_files = TRUE)),
         c(fox.txt = "The quick brown fox jumps over the lazy dog.")
     )
@@ -105,8 +106,9 @@ test_that("test remote text file", {
 
 
 test_that("test remote csv file", {
+    skip_on_cran()
     expect_equal(
-        as.character(readtext("https://raw.githubusercontent.com/kbenoit/readtext/master/tests/data/csv/test.csv", text_field = "text")),
+        as.character(readtext("https://raw.githubusercontent.com/quanteda/readtext/main/tests/data/csv/test.csv", text_field = "text")),
         c(test.csv.1 = "Lorem ipsum.", test.csv.2 = "Dolor sit")
     )
 })

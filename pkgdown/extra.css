@@ -17,7 +17,7 @@ b, strong, th {
 }
 
 .navbar-brand {
-    background-image: url(https://rawgit.com/quanteda/readtext/master/images/readtext_logo_small.svg);
+    background-image: url(https://raw.githubusercontent.com/quanteda/readtext/main/images/readtext_logo_small.svg);
     background-repeat: no-repeat;
     background-position: 12.5px 12.5px;
     background-size: 138px auto;
