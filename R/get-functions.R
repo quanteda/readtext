@@ -172,9 +172,9 @@ get_pdf <- function(path, source, ...) {
 }
 
 get_odt <- function(path, source, ...) {
-	path <- extract_archive(path, ignore_missing = FALSE)
-	path <- sub("/\\*$", "", path)
-	path <- file.path(path, "content.xml")
+	dir <- dirname(extract_archive(path, ignore_missing = FALSE))
+	on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+	path <- file.path(dir, "content.xml")
 	
 	xml <- xml2::read_xml(path)
 	txt <- xml2::xml_text(xml2::xml_find_all(xml, "//text:p"))
@@ -186,9 +186,9 @@ get_odt <- function(path, source, ...) {
 }
 
 get_docx <- function(path, source, ...) {
-    path <- extract_archive(path, ignore_missing = FALSE)
-    path <- sub("/\\*$", "", path)
-    path <- file.path(path, "word", "document.xml")
+    dir <- dirname(extract_archive(path, ignore_missing = FALSE))
+    on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+    path <- file.path(dir, "word", "document.xml")
 
     xml <- xml2::read_xml(path)
     txt <- xml2::xml_text(xml2::xml_find_all(xml, "//w:p"))

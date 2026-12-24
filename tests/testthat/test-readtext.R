@@ -1065,3 +1065,26 @@ test_that("sourcing doc_id works for 1-row tabular files (#160)", {
         c(doc1 = "Lorem ipsum", d.txt = "Plain text")
     )
 })
+
+test_that("temporary files from docx and odt files are removed (#180)", {
+    temp_dirs <- function() list.files(tempdir(), pattern = "^readtext-")
+
+    before <- temp_dirs()
+    readtext("../data/docx/test.docx")
+    expect_identical(temp_dirs(), before)
+    readtext("../data/odt/test.odt")
+    expect_identical(temp_dirs(), before)
+
+    # also when the file cannot be read
+    tmp_dir <- tempfile()
+    dir.create(tmp_dir)
+    on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
+    f_docx <- file.path(tmp_dir, "bad.docx")
+    f_odt <- file.path(tmp_dir, "bad.odt")
+    # valid archives, but without the contents expected for the file type
+    file.copy("../data/odt/test.odt", f_docx)
+    file.copy("../data/docx/test.docx", f_odt)
+    expect_error(readtext(f_docx))
+    expect_error(readtext(f_odt))
+    expect_identical(temp_dirs(), before)
+})
