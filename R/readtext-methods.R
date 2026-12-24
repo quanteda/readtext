@@ -34,7 +34,7 @@ trunc_mat_tibble <- function(x, n = NULL, width = NULL, n_extra = NULL) {
     footer <- pillar::tbl_format_footer(x, setup)
     
     text <- c(header, body, footer)
-    structure(list(text = text, summary = list(NULL)), class = "trunc_mat")
+    structure(list(text = text, summary = list(NULL)), class = "trunc_mat_tibble")
 }
 
 #' @export

@@ -142,8 +142,12 @@ list_file <- function(file, ignore_missing, last_round, cache, verbosity = 1, ex
     if (ext %in% c("zip", "gz", "tar", "bz")) {
         if (verbosity >= 3)
             message(", unpacking .", ext, " archive", appendLF = FALSE)
-        return(list_files(extract_archive(file, ignore_missing = ignore_missing, extracted = extracted), 
-                          ignore_missing, FALSE, verbosity, extracted = extracted))
+        contents <- Sys.glob(extract_archive(file, ignore_missing = ignore_missing, extracted = extracted))
+        #  Archives created on macOS can include this folder of file metadata
+        contents <- contents[basename(contents) != "__MACOSX"]
+        if (!(ignore_missing || length(contents) > 0))
+            stop("Archive '", file, "' does not contain any files.")
+        return(list_files(contents, ignore_missing, TRUE, verbosity, extracted = extracted))
     }
     
     #  At this point, it may be a simple local file or a glob pattern, but as
@@ -153,8 +157,14 @@ list_file <- function(file, ignore_missing, last_round, cache, verbosity = 1, ex
         #  special treatment (zip, remote, etc.) and it was treated as a glob
         #  pattern, which means that it is definitely not a glob pattern this
         #  time
-        if (dir.exists(file))
-            return(list_files(file.path(file, "*"), ignore_missing, FALSE, verbosity, extracted = extracted))
+        if (dir.exists(file)) {
+            #  Not a glob pattern, since the directory's own name may contain
+            #  glob characters
+            contents <- list.files(file, full.names = TRUE)
+            if (!(ignore_missing || length(contents) > 0))
+                stop("Directory '", file, "' does not contain any files.")
+            return(list_files(contents, ignore_missing, TRUE, verbosity, extracted = extracted))
+        }
         
         if (!(ignore_missing || file.exists(file)))
             stop("File '", file, "' does not exist.")
@@ -165,9 +175,17 @@ list_file <- function(file, ignore_missing, last_round, cache, verbosity = 1, ex
     } else {
         #  If it wasn't a glob pattern last time, then it may be this time
         if (verbosity >= 3) message(", using glob pattern")
-        file <- Sys.glob(file)
+        #  A file whose name contains glob characters, such as "test[1].txt",
+        #  takes precedence over any files that its name would match
+        if (stri_detect_regex(file, "[*?\\[]") && file.exists(file)) {
+            matched <- path.expand(file)
+        } else {
+            matched <- Sys.glob(file)
+        }
+        if (!(ignore_missing || length(matched) > 0))
+            stop("File '", file, "' does not exist.")
         return(
-            list_files(file, ignore_missing, TRUE, verbosity, extracted = extracted)
+            list_files(matched, ignore_missing, TRUE, verbosity, extracted = extracted)
         )
     }
 }

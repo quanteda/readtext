@@ -448,7 +448,7 @@ test_that("Test function to list files", {
     file.remove(testExistingFile)
     expect_error(
         readtext:::list_files(testExistingFile),
-        "File '' does not exist"
+        paste0("File '", testExistingFile, "' does not exist"), fixed = TRUE
     )
     expect_equal(
         readtext:::list_files(testExistingFile, ignore_missing = TRUE),
@@ -475,7 +475,7 @@ test_that("Test function to list files", {
     
     expect_error(
         length(readtext:::list_files(paste0(tempdir, "/", "?.txt" ))),
-        "File '' does not exist"
+        paste0("File '", tempdir, "/?.txt' does not exist"), fixed = TRUE
     )
     
     
@@ -1169,4 +1169,74 @@ test_that("sep sets the separator of delimited files (#170)", {
                  text_field = "post", sep = ";")$text,
         c("Plain; text", texts)
     )
+})
+
+test_that("filenames containing glob characters are read literally (#169)", {
+    tmp_dir <- tempfile("literal")
+    dir.create(tmp_dir)
+    on.exit(unlink(tmp_dir, recursive = TRUE))
+
+    f <- file.path(tmp_dir, "test[1].txt")
+    writeLines("literal", f)
+    expect_identical(readtext(f)$doc_id, "test[1].txt")
+
+    # the literal file is used even if the pattern matches another file
+    writeLines("matched", file.path(tmp_dir, "test1.txt"))
+    expect_identical(readtext(f)$text, "literal")
+
+    # the pattern still works if there is no such file
+    expect_identical(readtext(file.path(tmp_dir, "test[0-9].txt"))$text, "matched")
+
+    # directories
+    d <- file.path(tmp_dir, "dir[1]")
+    dir.create(d)
+    writeLines("in directory", file.path(d, "a.txt"))
+    expect_identical(readtext(d)$text, "in directory")
+})
+
+test_that("errors for missing files name the file (#173)", {
+    expect_error(readtext(c("../data/fox/fox.txt", "../data/fox/nonesuch.txt")),
+                 "File '../data/fox/nonesuch.txt' does not exist", fixed = TRUE)
+    expect_error(readtext("../data/fox/nonesuch*.txt"),
+                 "File '../data/fox/nonesuch*.txt' does not exist", fixed = TRUE)
+
+    expect_error(readtext(character()), "file must specify at least one file location")
+
+    # directories without any files
+    tmp_dir <- tempfile("nofiles")
+    dir.create(tmp_dir)
+    on.exit(unlink(tmp_dir, recursive = TRUE))
+    expect_error(readtext(tmp_dir), "nofiles")
+})
+
+test_that("each encoding is used for the file in the same position", {
+    tmp_dir <- tempfile("encodings")
+    dir.create(tmp_dir)
+    on.exit(unlink(tmp_dir, recursive = TRUE))
+
+    text <- "caf\u00e9"
+    f_latin1 <- file.path(tmp_dir, "a.csv")
+    f_utf8 <- file.path(tmp_dir, "b.csv")
+    writeBin(c(charToRaw("text\ncaf"), as.raw(0xe9), charToRaw("\n")), f_latin1)
+    writeBin(charToRaw(enc2utf8(paste0("text\n", text, "\n"))), f_utf8)
+
+    sorted <- readtext(c(f_latin1, f_utf8), encoding = c("latin1", "UTF-8"))
+    expect_equal(sorted$text, c(text, text))
+    expect_identical(
+        readtext(c(f_utf8, f_latin1), encoding = c("UTF-8", "latin1")),
+        sorted
+    )
+    # for a glob pattern, the files are in sorted order
+    expect_identical(
+        readtext(file.path(tmp_dir, "*.csv"), encoding = c("latin1", "UTF-8")),
+        sorted
+    )
+})
+
+test_that("the __MACOSX folder in zip files created on macOS is ignored (#89)", {
+    for (f in c("macos_files.zip", "macos_folder.zip")) {
+        rt <- readtext(file.path("../data/zip", f))
+        expect_identical(rt$doc_id, c("one file.txt", "two.txt"))
+        expect_identical(rt$text, c("First text", "Second text"))
+    }
 })

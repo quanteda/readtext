@@ -74,7 +74,9 @@
 #'   `docvarsfrom` is specified.  If this argument is not used, default 
 #'   docvar names will be used (`docvar1`, `docvar2`, ...).
 #' @param encoding vector: either the encoding of all files, or one encoding
-#'   for each files
+#'   for each file, in the same order as `file`. If an element of `file`
+#'   resolves to several files, such as a glob pattern, these are in sorted
+#'   order.
 #' @param ignore_missing_files if `FALSE`, then if the file
 #'   argument doesn't resolve to an existing file, then an error will be thrown.
 #'   Note that this can happen in a number of ways, including passing a path 
@@ -179,6 +181,8 @@ readtext <- function(file, ignore_missing_files = FALSE, text_field = NULL,
         stop("verbosity must be one of 0, 1, 2, 3.")
     if (!all(is.character(file)))
         stop("file must be a character (specifying file location(s)).")
+    if (length(file) == 0)
+        stop("file must specify at least one file location.")
     if (!is.null(source) && !is.character(source))
         stop("source must be a character.")
         
@@ -203,13 +207,20 @@ readtext <- function(file, ignore_missing_files = FALSE, text_field = NULL,
     extracted <- new.env(parent = emptyenv())
     extracted$dirs <- character()
     on.exit(unlink(extracted$dirs, recursive = TRUE), add = TRUE)
-    files <- list_files(file, ignore_missing_files, FALSE, cache, verbosity, extracted = extracted)
+    # list the files separately for each element of file, so that they are in the
+    # same order as the encodings
+    files <- unlist(lapply(file, list_files, ignore_missing_files, FALSE, cache, verbosity,
+                           extracted = extracted))
     if (length(encoding) == 1) {
         encoding <- rep(encoding, length(files))
     } else {
         if (length(encoding) != length(files))
             stop("Encoding parameter must be length 1, or as long as the number of files")
     }
+    # read the files in sorted order, keeping each encoding with its file
+    index <- order(files)
+    files <- files[index]
+    encoding <- encoding[index]
     
     sources <- mapply(function(x, e) {
         get_source(x, text_field = text_field, docid_field = docid_field, 
