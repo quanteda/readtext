@@ -101,7 +101,9 @@ or \code{docvarsfrom="filepaths"} is used}
 docvar names will be used (\code{docvar1}, \code{docvar2}, ...).}
 
 \item{encoding}{vector: either the encoding of all files, or one encoding
-for each files}
+for each file, in the same order as \code{file}. If an element of \code{file}
+resolves to several files, such as a glob pattern, these are in sorted
+order.}
 
 \item{source}{used to specify specific formats of some input file types, such
 as JSON or HTML. Currently supported types are \code{"twitter"} for JSON and

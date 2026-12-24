@@ -4,6 +4,10 @@ readtext (development version)
 * Fixed an error when the same identifiers occur in files at different directory depths (#184).
 * Reading `.docx` and `.odt` files, or `.zip` and `.tar` archives, no longer leaves their extracted contents in the temporary directory (#180, thanks to @gcpoole).
 * Added a `sep` argument to `readtext()` for specifying the field separator of `.csv`, `.tsv`, and `.tab` files, such as `sep = ";"` for semicolon-delimited `.csv` files (#170, thanks to @chainsawriot).
+* Fixed the encodings being applied to the wrong files when `encoding` has one value for each file, and the files are not specified in sorted order.
+* Files whose names contain characters used in glob patterns, such as `test[1].txt`, can now be read (#169).
+* The error for a file that does not exist now names the file (#173).
+* Fixed the printing of readtext objects when the **tibble** package is not loaded (#177).
 
 readtext v0.91
 ==============
