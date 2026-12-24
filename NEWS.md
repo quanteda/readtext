@@ -13,6 +13,7 @@ readtext (development version)
 * `readtext()` now warns when texts are not valid UTF-8, naming the files affected (#108).
 * Fixed text being lost after the first invalid character when reading a `.txt` file using `encoding = "UTF-8"`.
 * RTF files with the extension `.doc` can now be read (#164).
+* Fixed docvars from filenames or file paths being assigned to the wrong documents, or causing an error, when files contain more than one document, such as rows of a `.csv` file (#9).
 
 readtext v0.91
 ==============

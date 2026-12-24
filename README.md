@@ -36,8 +36,8 @@ document variables from the source files.
 As encoding can also be a challenging issue for those reading in texts,
 we include functions for diagnosing encodings on a file-by-file basis,
 and allow you to specify vectorized input encodings to read in file
-types with individually set (and different) encodings. (All encoding
-functions are handled by the **stringi** package.)
+types with individually set (and different) encodings. (The functions
+for diagnosing encodings use the **stringi** package.)
 
 ## How to Install
 
