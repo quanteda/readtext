@@ -11,10 +11,13 @@ See NEWS.md for the full list of changes.
 * local macOS 27.3, R 4.6.2
 * GitHub Actions: macOS (release), Windows (release), Ubuntu (devel, release, oldrel-1)
 * R-hub: Linux, Windows, and macOS arm64 (R-devel)
+* win-builder: Windows (devel, release, oldrelease)
 
 ## R CMD check results
 
-TODO: confirm after repeating the win-builder checks.
+0 errors | 0 warnings | 1 note
+
+* win-builder reports a possibly invalid URL, https://www.un.org/en/about-us/universal-declaration-of-human-rights, with the status 403 (Forbidden). The URL is correct and opens in a browser, but the site refuses automated requests. It is unchanged from the version on CRAN.
 
 ## Reverse dependencies
 
