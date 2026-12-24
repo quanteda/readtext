@@ -1,19 +1,20 @@
 ## Purpose
 
-* Fixes broken link to fread() noted by CRAN (in NOTE).
+* Fixes bugs in how document identifiers, document variables, and encodings are assigned when reading multiple files.
+* Adds a `sep` argument to `readtext()` for delimited files.
+* Removes temporary files after reading archives and `.docx` and `.odt` files.
+
+See NEWS.md for the full list of changes.
 
 ## Test environments
 
-* local OS X install, R 4.5.1
-* local macOS 15.5, R 4.5.1
-* Windows release via devtools::check_win_release()
-* Windows devel via devtools::check_win_devel()
-* Windows oldrelease via devtools::check_win_oldrelease()
+* local macOS 27.3, R 4.6.2
+* GitHub Actions: macOS (release), Windows (release), Ubuntu (devel, release, oldrel-1)
 
 ## R CMD check results
 
-No ERRORS, NOTES, WARNINGS.
+TODO: confirm after the final checks, including win-builder and R-hub.
 
 ## Reverse dependencies
 
-No errors when running `revdepcheck::revdep_check()`.
+TODO: check the 16 reverse dependencies using `revdepcheck::revdep_check()`.

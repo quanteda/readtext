@@ -1,7 +1,8 @@
-readtext (development version)
-==============================
+readtext v0.93
+==============
 * Fixed a bug in how `doc_id` values are made unique when the same identifiers occur in several files, which could produce duplicated `doc_id` values depending on the number of files and the depth of their path. Some `doc_id` values that were already unique also change, because the filename is no longer added when directory names are enough to distinguish the files: for example, `d1/f.csv/f.csv.1` becomes `d1/f.csv.1`.
 * Fixed an error when the same identifiers occur in files at different directory depths (#184).
+* Fixed `docid_field` being ignored for files containing a single document, such as a `.csv` file with one row (#160, thanks to @M-Colley).
 * Reading `.docx` and `.odt` files, or `.zip` and `.tar` archives, no longer leaves their extracted contents in the temporary directory (#180, thanks to @gcpoole).
 * Added a `sep` argument to `readtext()` for specifying the field separator of `.csv`, `.tsv`, and `.tab` files, such as `sep = ";"` for semicolon-delimited `.csv` files (#170, thanks to @chainsawriot).
 * Fixed the encodings being applied to the wrong files when `encoding` has one value for each file, and the files are not specified in sorted order.
@@ -14,6 +15,18 @@ readtext (development version)
 * Fixed text being lost after the first invalid character when reading a `.txt` file using `encoding = "UTF-8"`.
 * RTF files with the extension `.doc` can now be read (#164).
 * Fixed docvars from filenames or file paths being assigned to the wrong documents, or causing an error, when files contain more than one document, such as rows of a `.csv` file (#9).
+
+readtext v0.92.1
+================
+* First CRAN release since v0.91. There are no changes to the functions, only to the documentation and package metadata, including those listed for v0.92.
+* Corrected the link to `data.table::fread()` in the documentation, as noted by CRAN.
+
+readtext v0.92
+==============
+* Updated the link to `data.table::fread()` in the documentation (#179, thanks to @chainsawriot).
+* Added the package website to `DESCRIPTION` (#176, thanks to @olivroy).
+* Added spell checking of the documentation to the tests.
+* This version was not released on CRAN.
 
 readtext v0.91
 ==============
