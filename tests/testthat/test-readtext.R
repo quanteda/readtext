@@ -696,6 +696,55 @@ test_that("test json files", {
     
 })
 
+test_that("nested objects in JSON files become separate docvars", {
+    f <- tempfile(fileext = ".json")
+    on.exit(unlink(f))
+    objects <- c('{"text": "a", "user": {"name": "Ann", "geo": {"lat": 1.5, "lon": 2}}}',
+                 '{"text": "b", "user": {"name": "Bo", "geo": {"lat": 3.5, "lon": 4}}}')
+    expected <- data.frame(text = c("a", "b"), user.name = c("Ann", "Bo"),
+                           user.geo.lat = c(1.5, 3.5), user.geo.lon = c(2L, 4L),
+                           stringsAsFactors = FALSE)
+    read_json <- function(lines) {
+        writeLines(lines, f)
+        as.data.frame(suppressMessages(readtext(f, text_field = "text")))[, -1]
+    }
+
+    # one object per line, an array, and a single object on several lines
+    expect_identical(read_json(objects), expected)
+    expect_identical(read_json(c("[", objects[1], ",", objects[2], "]")), expected)
+    expect_identical(read_json(gsub(", ", ",\n", objects[1])), expected[1, ])
+})
+
+test_that("JSON files with one object per line keep arrays and null values", {
+    f <- tempfile(fileext = ".json")
+    on.exit(unlink(f))
+    read_json <- function(lines) {
+        writeLines(lines, f)
+        as.data.frame(suppressMessages(readtext(f, text_field = "text")))[-1]
+    }
+    objects <- list(
+        c('{"text": "a", "user": {"tags": ["p", "q"]}}', '{"text": "b", "user": {"tags": ["r", "s"]}}'),
+        c('{"text": "a", "user": {"x": [1, 2], "y": [1, 2, 3]}}', '{"text": "b", "user": {"x": [3], "y": []}}'),
+        c('{"text": "a", "tags": ["p", "q"]}', '{"text": "b", "tags": ["r"]}'),
+        c('{"text": "a", "user": {"name": "Ann"}}', '{"text": "b", "user": null}'),
+        c('{"text": "a", "note": null}', '{"text": "b", "note": null}')
+    )
+    fields <- list("user.tags", c("user.x", "user.y"), "tags", "user.name", "note")
+    for (i in seq_along(objects)) {
+        expect_warning(result <- read_json(objects[[i]]), NA)
+        expect_identical(result$text, c("a", "b"))
+        expect_identical(names(result), c("text", fields[[i]]))
+    }
+    expect_identical(read_json(objects[[3]])$tags, c('c("p", "q")', "r"))
+    expect_identical(read_json(objects[[4]])$user.name, c("Ann", NA))
+
+    # every element of an array in the text field is a document
+    expect_identical(read_json(c('{"text": ["a", "b"], "id": [1, 2], "n": 1}', '{"text": "c", "id": 3, "n": 2}')),
+                     data.frame(text = c("a", "b", "c"), id = 1:3, n = c(1L, 1L, 2L), stringsAsFactors = FALSE))
+    # a line can hold an array of objects
+    expect_identical(read_json(c('[{"text": "a"}, {"text": "b"}]', '[{"text": "c"}]'))$text, c("a", "b", "c"))
+})
+
 if (.Platform$OS.type == "unix") {
     test_that("test readtext with folder", {
         expect_equal(
