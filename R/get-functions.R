@@ -15,7 +15,8 @@ get_txt <- function(path, source, encoding = "native.enc", ...) {
 }
 
 ## csv format
-get_csv <- function(path, text_field, docid_field, encoding, source, verbosity = 1, ...) {
+get_csv <- function(path, text_field, docid_field, encoding, source, verbosity = 1,
+                    colClasses = NULL, ...) {
 
     input <- path
     if (encoding %in% c("native.enc", "unknown", "")) {
@@ -29,9 +30,16 @@ get_csv <- function(path, text_field, docid_field, encoding, source, verbosity =
         convert_to_utf8(path, input, encoding, verbosity)
         encoding <- "UTF-8"
     }
-    result <- data.table::fread(input = input,
-                                data.table = FALSE, stringsAsFactors = FALSE, encoding = encoding, ...)
-    result <- sort_fields(result, path, text_field)
+    read_fields <- function(colClasses) {
+        data.table::fread(input = input, colClasses = colClasses,
+                          data.table = FALSE, stringsAsFactors = FALSE, encoding = encoding, ...)
+    }
+    fields <- read_fields(colClasses)
+    result <- sort_fields(fields, path, text_field)
+    # fread() reads texts such as "007" or "1.50" as numbers, so read them again
+    # as character, unless 'select' sets the types
+    if (!is.character(fields[[text_field[1]]]) && is.null(names(list(...)$select)))
+        result$text <- suppressWarnings(read_fields("character"))[[text_field[1]]]
     result <- add_docid(result, path, docid_field)
     return(result)
 }

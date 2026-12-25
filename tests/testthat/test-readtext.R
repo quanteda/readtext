@@ -920,6 +920,41 @@ test_that("readtext works with one-column csv files (#138)", {
     )
 })
 
+test_that("the text field is not converted to another type", {
+    texts <- c("007", "1.50", "")
+    f_csv <- tempfile(fileext = ".csv")
+    f_json <- tempfile(fileext = ".json")
+    on.exit(unlink(c(f_csv, f_json)))
+    writeLines(c("n,text", paste(1:3, texts, sep = ",")), f_csv)
+    writeLines(sprintf('{"n": "%d", "text": "%s"}', 1:3, texts), f_json)
+
+    for (f in c(f_csv, f_json)) {
+        rt <- suppressMessages(readtext(f, text_field = "text"))
+        expect_identical(rt$text, texts)
+        # docvars still get a type
+        expect_identical(rt$n, 1:3)
+    }
+    expect_identical(readtext(f_csv, text_field = 2)$text, texts)
+    expect_identical(readtext(f_csv, text_field = "text", colClasses = c(n = "character"))$text, texts)
+
+    # the literal text "NA" is not a missing value
+    writeLines('[{"text": "NA"}, {"text": "7"}]', f_json)
+    expect_identical(suppressMessages(readtext(f_json, text_field = "text"))$text, c("NA", "7"))
+})
+
+test_that("numbers in the text field are written in full", {
+    f_json <- tempfile(fileext = ".json")
+    f_ods <- tempfile(fileext = ".ods")
+    on.exit(unlink(c(f_json, f_ods)))
+    writeLines('[{"text": 100000}, {"text": 1.5}, {"text": 0.00001}, {"text": null}]', f_json)
+    readODS::write_ods(data.frame(text = c(100000, 1.5, 0.00001, NA), n = 1:4), f_ods)
+
+    for (f in c(f_json, f_ods)) {
+        rt <- suppressMessages(readtext(f, text_field = "text"))
+        expect_identical(rt$text, c("100000", "1.5", "0.00001", NA))
+    }
+})
+
 test_that("tests for ODS files", {
     expect_identical(
         unname(as.character(readtext("../data/rtf/*.rtf"))),
