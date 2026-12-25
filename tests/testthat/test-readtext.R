@@ -848,6 +848,25 @@ test_that("tests for ODS files", {
 
 })
 
+test_that("additional arguments reach the spreadsheet readers", {
+    read_texts <- function(file, ...) {
+        unname(as.character(readtext(file, text_field = "text", ...)))
+    }
+    for (f in c("../data/xls/test.xlsx", "../data/xls/test.xls", "../data/ods/test.ods")) {
+        # each file has two sheets with two documents
+        expect_identical(read_texts(f, n_max = 1), c("The quick", "jumps over"))
+        expect_identical(read_texts(f, range = "A1:D2"), c("The quick", "jumps over"))
+        expect_identical(read_texts(f, sheet = 2), c("jumps over", "the lazy dog."))
+        expect_identical(read_texts(f, sheet = NULL), read_texts(f))
+        # a sheet named in the range is read once
+        for (range in list("Sheet2!A1:D2", cellranger::as.cell_limits("Sheet2!A1:D2")))
+            expect_identical(read_texts(f, range = range), "jumps over")
+        # arguments for another file type in the same call are ignored
+        expect_identical(read_texts(c("../data/csv/test.csv", f), nrows = 1),
+                         c("Lorem ipsum.", "The quick", "brown fox", "jumps over", "the lazy dog."))
+    }
+})
+
 
 test_that("rases error when source is not valid", {
     

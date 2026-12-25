@@ -1,5 +1,6 @@
 readtext (development version)
 ==============================
+* Arguments in `...` that were ignored for Excel and `.ods` files, such as `sheet`, `skip`, `n_max` and `range`, now take effect. They are passed to `readxl::read_excel()` and `readODS::read_ods()`. All sheets are read unless `sheet` is given or `range` names a sheet. This requires **readODS** 2.2.0 or later (#197).
 * Headings in `.odt` files are now read. Tabs and line breaks in `.docx` and `.odt` files, repeated spaces in `.odt` files, and non-breaking hyphens in `.docx` files are now kept. Words separated only by a tab or a line break were joined (#195).
 
 readtext v0.93
