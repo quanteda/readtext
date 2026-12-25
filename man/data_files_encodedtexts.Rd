@@ -35,17 +35,17 @@ fileencodings[notAvailableIndex]
 # try readtext
 require(quanteda)
 txts <- readtext(paste0(FILEDIR, "/", "*.txt"))
-substring(texts(txts)[1], 1, 80) # gibberish
-substring(texts(txts)[4], 1, 80) # hex
-substring(texts(txts)[40], 1, 80) # hex
+substring(as.character(txts)[1], 1, 80) # gibberish
+substring(as.character(txts)[4], 1, 80) # hex
+substring(as.character(txts)[40], 1, 80) # hex
 
 # read them in again
 txts <- readtext(paste0(FILEDIR,  "/", "*.txt"), encoding = fileencodings)
-substring(texts(txts)[1], 1, 80)  # English
-substring(texts(txts)[4], 1, 80)  # Arabic, looking good 
-substring(texts(txts)[40], 1, 80) # Cyrillic, looking good
-substring(texts(txts)[7], 1, 80)  # Chinese, looking good
-substring(texts(txts)[26], 1, 80) # Hindi, looking good
+substring(as.character(txts)[1], 1, 80)  # English
+substring(as.character(txts)[4], 1, 80)  # Arabic, looking good 
+substring(as.character(txts)[40], 1, 80) # Cyrillic, looking good
+substring(as.character(txts)[7], 1, 80)  # Chinese, looking good
+substring(as.character(txts)[26], 1, 80) # Hindi, looking good
 
 txts <- readtext(paste0(FILEDIR, "/", "*.txt"), encoding = fileencodings,
                   docvarsfrom = "filenames", 
