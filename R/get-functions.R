@@ -199,7 +199,15 @@ get_odt <- function(path, source, ...) {
 	path <- file.path(dir, "content.xml")
 	
 	xml <- xml2::read_xml(path)
-	txt <- xml2::xml_text(xml2::xml_find_all(xml, "//text:p"))
+	# tabs, line breaks and repeated spaces are elements without text content
+	tabs <- xml2::xml_find_all(xml, "//text:tab")
+	xml2::xml_text(tabs) <- "\t"
+	breaks <- xml2::xml_find_all(xml, "//text:line-break")
+	xml2::xml_text(breaks) <- "\n"
+	spaces <- xml2::xml_find_all(xml, "//text:s")
+	xml2::xml_text(spaces) <- strrep(" ", as.integer(xml2::xml_attr(
+		spaces, "text:c", ns = xml2::xml_ns(xml), default = "1")))
+	txt <- xml2::xml_text(xml2::xml_find_all(xml, "//text:h | //text:p")) # headings and paragraphs
 	
 	txt <- txt[!grepl("^\\s*$", txt)] # Remove text which is just whitespace
 	txt <- paste0(txt, collapse = "\n")
@@ -213,6 +221,13 @@ get_docx <- function(path, source, ...) {
     path <- file.path(dir, "word", "document.xml")
 
     xml <- xml2::read_xml(path)
+    # tabs, line breaks and non-breaking hyphens are elements without text content
+    tabs <- xml2::xml_find_all(xml, "//w:r/w:tab")
+    xml2::xml_text(tabs) <- "\t"
+    breaks <- xml2::xml_find_all(xml, "//w:r/w:br | //w:r/w:cr")
+    xml2::xml_text(breaks) <- "\n"
+    hyphens <- xml2::xml_find_all(xml, "//w:r/w:noBreakHyphen")
+    xml2::xml_text(hyphens) <- "-"
     txt <- xml2::xml_text(xml2::xml_find_all(xml, "//w:p"))
     
     # xml <- XML::xmlTreeParse(path, useInternalNodes = TRUE)
