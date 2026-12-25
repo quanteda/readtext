@@ -1,6 +1,7 @@
 ## Purpose
 
 * Fixes bugs in how document identifiers, document variables, and encodings are assigned when reading multiple files.
+* Fixes bugs in reading text columns, nested JSON, spreadsheets, and `.docx` and `.odt` files.
 * Adds a `sep` argument to `readtext()` for delimited files.
 * Removes temporary files after reading archives and `.docx` and `.odt` files.
 
