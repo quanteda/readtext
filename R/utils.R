@@ -365,7 +365,16 @@ sort_fields <- function(x, path, text_field, impute_types = TRUE) {
     x <- x[, c(index[flag], index[!flag]), drop = FALSE]
     names(x)[1] <- "text"
     if (impute_types) {
-        return(impute_types(x))
+        # only docvars get a type, the text stays character
+        text <- as.character(x$text)
+        if (is.numeric(x$text)) {
+            # as.character() returns "1e+05" for 100000, so write such numbers in full
+            has_exponent <- grepl("e", text, fixed = TRUE)
+            text[has_exponent] <- vapply(x$text[has_exponent], format, "", digits = 15, scientific = FALSE)
+        }
+        x <- impute_types(x)
+        x$text <- text
+        return(x)
     } else {
         return(x)
     }

@@ -15,7 +15,8 @@ get_txt <- function(path, source, encoding = "native.enc", ...) {
 }
 
 ## csv format
-get_csv <- function(path, text_field, docid_field, encoding, source, verbosity = 1, ...) {
+get_csv <- function(path, text_field, docid_field, encoding, source, verbosity = 1,
+                    colClasses = NULL, ...) {
 
     input <- path
     if (encoding %in% c("native.enc", "unknown", "")) {
@@ -29,9 +30,16 @@ get_csv <- function(path, text_field, docid_field, encoding, source, verbosity =
         convert_to_utf8(path, input, encoding, verbosity)
         encoding <- "UTF-8"
     }
-    result <- data.table::fread(input = input,
-                                data.table = FALSE, stringsAsFactors = FALSE, encoding = encoding, ...)
-    result <- sort_fields(result, path, text_field)
+    read_fields <- function(colClasses) {
+        data.table::fread(input = input, colClasses = colClasses,
+                          data.table = FALSE, stringsAsFactors = FALSE, encoding = encoding, ...)
+    }
+    fields <- read_fields(colClasses)
+    result <- sort_fields(fields, path, text_field)
+    # fread() reads texts such as "007" or "1.50" as numbers, so read them again
+    # as character, unless 'select' sets the types
+    if (!is.character(fields[[text_field[1]]]) && is.null(names(list(...)$select)))
+        result$text <- suppressWarnings(read_fields("character"))[[text_field[1]]]
     result <- add_docid(result, path, docid_field)
     return(result)
 }
@@ -227,7 +235,15 @@ get_odt <- function(path, source, ...) {
 	path <- file.path(dir, "content.xml")
 	
 	xml <- xml2::read_xml(path)
-	txt <- xml2::xml_text(xml2::xml_find_all(xml, "//text:p"))
+	# tabs, line breaks and repeated spaces are elements without text content
+	tabs <- xml2::xml_find_all(xml, "//text:tab")
+	xml2::xml_text(tabs) <- "\t"
+	breaks <- xml2::xml_find_all(xml, "//text:line-break")
+	xml2::xml_text(breaks) <- "\n"
+	spaces <- xml2::xml_find_all(xml, "//text:s")
+	xml2::xml_text(spaces) <- strrep(" ", as.integer(xml2::xml_attr(
+		spaces, "text:c", ns = xml2::xml_ns(xml), default = "1")))
+	txt <- xml2::xml_text(xml2::xml_find_all(xml, "//text:h | //text:p")) # headings and paragraphs
 	
 	txt <- txt[!grepl("^\\s*$", txt)] # Remove text which is just whitespace
 	txt <- paste0(txt, collapse = "\n")
@@ -241,6 +257,13 @@ get_docx <- function(path, source, ...) {
     path <- file.path(dir, "word", "document.xml")
 
     xml <- xml2::read_xml(path)
+    # tabs, line breaks and non-breaking hyphens are elements without text content
+    tabs <- xml2::xml_find_all(xml, "//w:r/w:tab")
+    xml2::xml_text(tabs) <- "\t"
+    breaks <- xml2::xml_find_all(xml, "//w:r/w:br | //w:r/w:cr")
+    xml2::xml_text(breaks) <- "\n"
+    hyphens <- xml2::xml_find_all(xml, "//w:r/w:noBreakHyphen")
+    xml2::xml_text(hyphens) <- "-"
     txt <- xml2::xml_text(xml2::xml_find_all(xml, "//w:p"))
     
     # xml <- XML::xmlTreeParse(path, useInternalNodes = TRUE)
@@ -283,9 +306,21 @@ get_rtf <- function(path, source, ...) {
     data.frame(text = txt, stringsAsFactors = FALSE)
 }
 
-get_excel <- function(path, text_field, docid_field, source, ...) {
-    sheet_names <- readxl::excel_sheets(path)
-    sheets <- lapply(sheet_names, function(x, ...) readxl::read_excel(path, sheet = x, ...))
+# Read the sheets of a spreadsheet, using the arguments in ... that the reader
+# has. The others can be for another file type in the same call.
+read_sheets <- function(reader, path, sheet, ...) {
+    args <- list(...)
+    args <- args[names(args) %in% names(formals(reader))]
+    # a range such as "Sheet1!A1:B2" names the sheet, so read it only once
+    if (!is.na(cellranger::as.cell_limits(args$range)$sheet))
+        return(list(do.call(reader, c(list(path), args))))
+    lapply(sheet, function(x) do.call(reader, c(list(path, sheet = x), args)))
+}
+
+get_excel <- function(path, text_field, docid_field, source, sheet = NULL, ...) {
+    if (is.null(sheet))
+        sheet <- readxl::excel_sheets(path)
+    sheets <- read_sheets(readxl::read_excel, path, sheet, ...)
 
     if (length(unique(sapply(sheets, ncol))) != 1) {
         warning("Not all worksheets in file \"", path, "\" have the same number of columns.")
@@ -298,10 +333,11 @@ get_excel <- function(path, text_field, docid_field, source, ...) {
 }
 
 
-get_ods <- function(path, text_field, docid_field, source, ...) {
-    sheet_names <- readODS::list_ods_sheets(path)
+get_ods <- function(path, text_field, docid_field, source, sheet = NULL, ...) {
+    if (is.null(sheet))
+        sheet <- readODS::list_ods_sheets(path)
     suppressMessages(
-        sheets <- lapply(sheet_names, function(x, ...) readODS::read_ods(path, sheet = x, ...))
+        sheets <- read_sheets(readODS::read_ods, path, sheet, ...)
     )
 
     if (length(unique(sapply(sheets, ncol))) != 1)

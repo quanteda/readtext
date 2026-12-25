@@ -611,6 +611,17 @@ test_that("test for docx file", {
     )
 })
 
+test_that("docx and odt files keep headings, tabs, line breaks, spaces and hyphens", {
+    expect_identical(
+        unname(as.character(readtext("../data/docx/tabs_breaks.docx"))),
+        "Name\tAge\nAnn\nLee-Su"
+    )
+    expect_identical(
+        unname(as.character(readtext("../data/odt/tabs_breaks.odt"))),
+        "People\nName\tAge\nAnn Bo   Lee"
+    )
+})
+
 test_that("test for doc file", {
     skip_on_os("windows")  
     expected <- paste(rep(c("The quick brown fox jumps over the lazy dog."), 10), collapse = " ")
@@ -886,6 +897,25 @@ test_that("tests for ODS files", {
 
 })
 
+test_that("additional arguments reach the spreadsheet readers", {
+    read_texts <- function(file, ...) {
+        unname(as.character(readtext(file, text_field = "text", ...)))
+    }
+    for (f in c("../data/xls/test.xlsx", "../data/xls/test.xls", "../data/ods/test.ods")) {
+        # each file has two sheets with two documents
+        expect_identical(read_texts(f, n_max = 1), c("The quick", "jumps over"))
+        expect_identical(read_texts(f, range = "A1:D2"), c("The quick", "jumps over"))
+        expect_identical(read_texts(f, sheet = 2), c("jumps over", "the lazy dog."))
+        expect_identical(read_texts(f, sheet = NULL), read_texts(f))
+        # a sheet named in the range is read once
+        for (range in list("Sheet2!A1:D2", cellranger::as.cell_limits("Sheet2!A1:D2")))
+            expect_identical(read_texts(f, range = range), "jumps over")
+        # arguments for another file type in the same call are ignored
+        expect_identical(read_texts(c("../data/csv/test.csv", f), nrows = 1),
+                         c("Lorem ipsum.", "The quick", "brown fox", "jumps over", "the lazy dog."))
+    }
+})
+
 
 test_that("rases error when source is not valid", {
     
@@ -937,6 +967,41 @@ test_that("readtext works with one-column csv files (#138)", {
                    text = c("foo foo foo foo", "bar bar bar bar"),
                    stringsAsFactors = FALSE)
     )
+})
+
+test_that("the text field is not converted to another type", {
+    texts <- c("007", "1.50", "")
+    f_csv <- tempfile(fileext = ".csv")
+    f_json <- tempfile(fileext = ".json")
+    on.exit(unlink(c(f_csv, f_json)))
+    writeLines(c("n,text", paste(1:3, texts, sep = ",")), f_csv)
+    writeLines(sprintf('{"n": "%d", "text": "%s"}', 1:3, texts), f_json)
+
+    for (f in c(f_csv, f_json)) {
+        rt <- suppressMessages(readtext(f, text_field = "text"))
+        expect_identical(rt$text, texts)
+        # docvars still get a type
+        expect_identical(rt$n, 1:3)
+    }
+    expect_identical(readtext(f_csv, text_field = 2)$text, texts)
+    expect_identical(readtext(f_csv, text_field = "text", colClasses = c(n = "character"))$text, texts)
+
+    # the literal text "NA" is not a missing value
+    writeLines('[{"text": "NA"}, {"text": "7"}]', f_json)
+    expect_identical(suppressMessages(readtext(f_json, text_field = "text"))$text, c("NA", "7"))
+})
+
+test_that("numbers in the text field are written in full", {
+    f_json <- tempfile(fileext = ".json")
+    f_ods <- tempfile(fileext = ".ods")
+    on.exit(unlink(c(f_json, f_ods)))
+    writeLines('[{"text": 100000}, {"text": 1.5}, {"text": 0.00001}, {"text": null}]', f_json)
+    readODS::write_ods(data.frame(text = c(100000, 1.5, 0.00001, NA), n = 1:4), f_ods)
+
+    for (f in c(f_json, f_ods)) {
+        rt <- suppressMessages(readtext(f, text_field = "text"))
+        expect_identical(rt$text, c("100000", "1.5", "0.00001", NA))
+    }
 })
 
 test_that("tests for ODS files", {
