@@ -319,7 +319,7 @@ get_source <- function(path, text_field, docid_field, replace_specialchar = FALS
                tsv = get_csv(path, text_field, docid_field, sep = if (is.null(sep)) "\t" else sep, verbosity = verbosity, ...),
                tab = get_csv(path, text_field, docid_field, sep = if (is.null(sep)) "\t" else sep, verbosity = verbosity, ...),
                json = get_json(path, text_field, docid_field, verbosity = verbosity, ...),
-               xml = get_xml(path, text_field, verbosity = verbosity, ...), 
+               xml = get_xml(path, text_field, docid_field, verbosity = verbosity, ...), 
                html = get_html(path, verbosity = verbosity, ...),
                pdf = get_pdf(path, ...),
                odt = get_odt(path, ...),

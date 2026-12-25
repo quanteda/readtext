@@ -164,7 +164,7 @@ object_to_row <- function(x, text_field) {
 
 
 ## flat xml format
-get_xml <- function(path, text_field, encoding, source, collapse = "", verbosity = 1, 
+get_xml <- function(path, text_field, docid_field, encoding, source, collapse = "", verbosity = 1, 
                     ...) {
     # TODO: encoding param is ignored
     # if (!requireNamespace("XML", quietly = TRUE))
@@ -189,7 +189,8 @@ get_xml <- function(path, text_field, encoding, source, collapse = "", verbosity
 
         # Because XML::xmlToDataFrame doesn't impute column types, we have to do it
         # ourselves, to match get_csv's behaviour
-        sort_fields(result, path, text_field, impute_types = TRUE)
+        result <- sort_fields(result, path, text_field, impute_types = TRUE)
+        add_docid(result, path, docid_field)
     }
 }
 
