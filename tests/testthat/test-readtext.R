@@ -248,6 +248,21 @@ test_that("test xml files", {
 })
 
 
+test_that("docid_field is used for xml files", {
+    path <- tempfile(fileext = ".xml")
+    on.exit(unlink(path))
+    writeLines(paste0("<docs><doc><text>one</text><id>a</id></doc>",
+                      "<doc><text>two</text><id>b</id></doc></docs>"), path)
+    result <- readtext(path, text_field = "text", docid_field = "id")
+    expect_equal(result$doc_id, c("a", "b"))
+    expect_equal(names(result), c("doc_id", "text"))
+    expect_error(
+        readtext(path, text_field = "text", docid_field = "nonesuch"),
+        "There is no field called"
+    )
+})
+
+
 test_that("test xml files with XPath", {
 
     expected <- c("The quick brown fox")
