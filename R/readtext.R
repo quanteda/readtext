@@ -101,10 +101,12 @@
 #'   `sep = ";"` for semicolon-delimited `.csv` files, adding `dec = ","` if 
 #'   these use a comma as the decimal mark.  Ignored for other file types.
 #' @param ... additional arguments passed through to low-level file reading 
-#'   function, such as [file()], \link[data.table]{fread}, etc.  Useful 
+#'   function, such as [file()], \link[data.table]{fread}, 
+#'   [readxl::read_excel()], [readODS::read_ods()], etc.  Useful 
 #'   for specifying an input encoding option, which is specified in the same was
 #'   as it would be give to [iconv()].  See the Encoding section of 
-#'   [file] for details.  
+#'   [file] for details.  For Excel and `.ods` files, all sheets are read unless 
+#'   `sheet` is given or `range` names a sheet.
 #' @return a data.frame consisting of a columns `doc_id` and `text` 
 #'   that contain a document identifier and the texts respectively, with any 
 #'   additional columns consisting of document-level variables either found 

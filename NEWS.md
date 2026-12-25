@@ -1,6 +1,8 @@
 readtext (development version)
 ==============================
 * The `text` column is now always character. Texts that look like numbers in delimited, `.json`, `.xml`, Excel and `.ods` files were converted before, so `007` became `7` and `1.50` became `1.5`. In delimited and `.json` files, an empty text in a column that otherwise looks numeric is now `""`. It was `NA`. The literal text `"NA"` in a `.json` file now stays as text. Numbers in the text field of Excel, `.ods` and `.json` files are written in full, such as `"100000"` (#198).
+* Arguments in `...` that were ignored for Excel and `.ods` files, such as `sheet`, `skip`, `n_max` and `range`, now take effect. They are passed to `readxl::read_excel()` and `readODS::read_ods()`. All sheets are read unless `sheet` is given or `range` names a sheet. This requires **readODS** 2.2.0 or later (#197).
+* Headings in `.odt` files are now read. Tabs and line breaks in `.docx` and `.odt` files, repeated spaces in `.odt` files, and non-breaking hyphens in `.docx` files are now kept. Words separated only by a tab or a line break were joined (#195).
 
 readtext v0.93
 ==============
