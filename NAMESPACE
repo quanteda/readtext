@@ -14,16 +14,24 @@ export(texts)
 import(data.table)
 import(httr)
 import(stringi)
-importFrom(data.table,rbindlist)
-importFrom(data.table,setDT)
-importFrom(httr,GET)
-importFrom(httr,write_disk)
-importFrom(pillar,tbl_format_body)
-importFrom(pillar,tbl_format_footer)
-importFrom(pillar,tbl_format_header)
-importFrom(pillar,tbl_format_setup)
+importFrom(data.table,
+  rbindlist,
+  setDT
+)
+importFrom(httr,
+  GET,
+  write_disk
+)
+importFrom(pillar,
+  tbl_format_body,
+  tbl_format_footer,
+  tbl_format_header,
+  tbl_format_setup
+)
 importFrom(stringi,stri_sub)
 importFrom(tools,file_path_sans_ext)
-importFrom(utils,head)
-importFrom(utils,type.convert)
-importFrom(utils,unzip)
+importFrom(utils,
+  head,
+  type.convert,
+  unzip
+)
