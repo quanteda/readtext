@@ -138,7 +138,7 @@ list_file <- function(file, ignore_missing, last_round, cache, verbosity = 1, ex
     }
     
     # Now, special local files
-    ext <- tools::file_ext(file)
+    ext <- tolower(tools::file_ext(file))
     if (ext %in% c("zip", "gz", "tar", "bz")) {
         if (verbosity >= 3)
             message(", unpacking .", ext, " archive", appendLF = FALSE)
@@ -220,7 +220,7 @@ download_remote <- function (url, ignore_missing, cache, verbosity = 1) {
     
     # If this is a supported-scheme remote URL
     name <- stri_replace_last_regex(basename(url), "\\?.*$", "") # remove parameters in URL
-    ext <- tools::file_ext(name)
+    ext <- tolower(tools::file_ext(name))
     if (!ext %in% extensions())
         stop("Remote URL does not end in known extension. Please download the file manually.")
     path <- cache_remote(url, ignore_missing, cache, name, verbosity)
